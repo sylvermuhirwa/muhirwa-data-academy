@@ -4,36 +4,52 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import DemoButton from "@/components/DemoButton";
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
   const [message, setMessage] = useState("");
+  const [notConfirmed, setNotConfirmed] = useState(false);
+  const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function handleLogin() {
+  async function handleLogin(e: React.FormEvent) {
+    e.preventDefault();
     setBusy(true);
     setMessage("");
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setInfo("");
+    setNotConfirmed(false);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
     setBusy(false);
     if (error) {
-      setMessage(error.message);
+      if (error.message.toLowerCase().includes("not confirmed")) {
+        setNotConfirmed(true);
+        setMessage(
+          "Please confirm your email first. Check your inbox for the confirmation link."
+        );
+      } else {
+        setMessage(error.message);
+      }
     } else {
       router.push("/");
     }
   }
 
-  async function handleSignup() {
-    setBusy(true);
-    setMessage("");
-    const { error } = await supabase.auth.signUp({ email, password });
-    setBusy(false);
-    if (error) {
-      setMessage(error.message);
-    } else {
-      router.push("/");
-    }
+  async function resend() {
+    setInfo("");
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}/my-learning` },
+    });
+    if (error) setMessage(error.message);
+    else setInfo("Confirmation email sent. Please wait a minute before asking again.");
   }
 
   return (
@@ -42,9 +58,16 @@ export default function LoginPage() {
         <Link href="/" className="text-amber-700 underline">
           ← Home
         </Link>
-        <h1 className="mt-4 text-3xl font-bold">Log in or sign up</h1>
+        <h1 className="mt-4 text-3xl font-bold">Log in</h1>
 
-        <div className="mt-6 space-y-4 rounded-lg border bg-white p-6">
+        <div className="mt-4">
+          <DemoButton />
+        </div>
+
+        <form
+          onSubmit={handleLogin}
+          className="mt-6 space-y-4 rounded-lg border bg-white p-6"
+        >
           <div>
             <label className="block font-semibold">Email</label>
             <input
@@ -53,41 +76,57 @@ export default function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               className="mt-1 w-full rounded border p-2"
               placeholder="you@example.com"
+              required
             />
           </div>
 
           <div>
             <label className="block font-semibold">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded border p-2"
-              placeholder="At least 6 characters"
-            />
+            <div className="mt-1 flex gap-2">
+              <input
+                type={show ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded border p-2"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShow(!show)}
+                className="rounded border px-3 text-sm"
+              >
+                {show ? "Hide" : "Show"}
+              </button>
+            </div>
           </div>
 
           {message && <p className="text-red-600">{message}</p>}
+          {info && <p className="text-green-700">{info}</p>}
+          {notConfirmed && (
+            <button
+              type="button"
+              onClick={resend}
+              className="text-amber-700 underline"
+            >
+              Resend confirmation email
+            </button>
+          )}
 
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={handleLogin}
-              disabled={busy}
-              className="rounded bg-amber-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
-            >
-              Log in
-            </button>
-            <button
-              type="button"
-              onClick={handleSignup}
-              disabled={busy}
-              className="rounded border border-amber-600 px-5 py-3 font-semibold text-amber-700 disabled:opacity-50"
-            >
-              Sign up
-            </button>
-          </div>
-        </div>
+          <button
+            type="submit"
+            disabled={busy}
+            className="w-full rounded bg-amber-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
+          >
+            {busy ? "Logging in..." : "Log in"}
+          </button>
+        </form>
+
+        <p className="mt-4 text-center text-gray-600">
+          New here?{" "}
+          <Link href="/signup" className="text-amber-700 underline">
+            Create an account
+          </Link>
+        </p>
       </div>
     </main>
   );

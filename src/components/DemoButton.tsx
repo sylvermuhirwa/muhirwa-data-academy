@@ -1,0 +1,41 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
+import { SITE } from "@/lib/site";
+
+export default function DemoButton() {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function startDemo() {
+    setBusy(true);
+    setMessage("");
+    const { error } = await supabase.auth.signInWithPassword({
+      email: SITE.demoEmail,
+      password: SITE.demoPassword,
+    });
+    setBusy(false);
+    if (error) {
+      setMessage("The demo is not available right now. Please try again later.");
+    } else {
+      router.push("/my-learning");
+    }
+  }
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={startDemo}
+        disabled={busy}
+        className="rounded bg-gray-900 px-6 py-3 font-semibold text-white disabled:opacity-50"
+      >
+        {busy ? "Opening demo..." : "Try Live Demo"}
+      </button>
+      {message && <p className="mt-2 text-sm text-red-600">{message}</p>}
+    </div>
+  );
+}

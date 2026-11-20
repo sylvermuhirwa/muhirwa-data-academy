@@ -45,6 +45,9 @@ export default function AuthBar() {
     <div className="flex flex-wrap items-center justify-end gap-3 text-sm">
       {email ? (
         <>
+          <Link href="/my-learning" className="font-semibold text-amber-700 underline">
+            My Learning
+          </Link>
           {isInstructor && (
             <Link href="/instructor" className="font-semibold text-amber-700 underline">
               Instructor Dashboard

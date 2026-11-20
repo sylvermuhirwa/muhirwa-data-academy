@@ -3,6 +3,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import Quiz from "@/components/Quiz";
 import Tutor from "@/components/Tutor";
+import CompleteButton from "@/components/CompleteButton";
 
 function toEmbedUrl(url: string | null) {
   if (!url) return null;
@@ -100,6 +101,8 @@ async function LessonDetails({
       )}
 
       <Quiz lessonId={lessonId} />
+
+      <CompleteButton lessonId={lessonId} />
 
       {resources && resources.length > 0 && (
         <div className="mt-8">

@@ -1,0 +1,114 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
+import { SITE } from "@/lib/site";
+
+export default function EnrollButton({
+  courseId,
+  priceRwf,
+}: {
+  courseId: string;
+  priceRwf: number;
+}) {
+  const router = useRouter();
+  const [state, setState] = useState<"loading" | "guest" | "ready">("loading");
+  const [userId, setUserId] = useState("");
+  const [isDemo, setIsDemo] = useState(false);
+  const [status, setStatus] = useState<"none" | "active" | "removed">("none");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    async function load() {
+      const { data } = await supabase.auth.getSession();
+      const user = data.session?.user;
+      if (!user) {
+        setState("guest");
+        return;
+      }
+      setUserId(user.id);
+      setIsDemo(user.email === SITE.demoEmail);
+      const { data: row } = await supabase
+        .from("enrollments")
+        .select("status")
+        .eq("user_id", user.id)
+        .eq("course_id", courseId)
+        .maybeSingle();
+      if (row) setStatus(row.status === "removed" ? "removed" : "active");
+      setState("ready");
+    }
+    load();
+  }, [courseId]);
+
+  async function enroll() {
+    setMessage("");
+    if (isDemo) {
+      setMessage("Demo mode: enrolling is switched off. Sign up to join a course.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase
+      .from("enrollments")
+      .insert({ user_id: userId, course_id: courseId });
+    setBusy(false);
+    if (error) {
+      setMessage("Could not enroll: " + error.message);
+    } else {
+      window.location.assign(`/courses/${courseId}`);
+    }
+  }
+
+  if (state === "loading") return <div className="h-12" />;
+
+  if (state === "guest") {
+    return (
+      <Link
+        href="/login"
+        className="inline-block rounded bg-amber-600 px-5 py-3 font-semibold text-white"
+      >
+        Log in to enroll
+      </Link>
+    );
+  }
+
+  if (status === "active") {
+    return (
+      <Link
+        href={`/courses/${courseId}`}
+        className="inline-block rounded bg-green-600 px-5 py-3 font-semibold text-white"
+      >
+        Open course
+      </Link>
+    );
+  }
+
+  if (status === "removed") {
+    return (
+      <p className="max-w-xs text-sm text-red-700">
+        You were removed from this course after using all exam attempts. Please
+        contact the instructor.
+      </p>
+    );
+  }
+
+  if (priceRwf > 0) {
+    return <p className="text-sm text-gray-600">Payment is coming soon.</p>;
+  }
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={enroll}
+        disabled={busy}
+        className="rounded bg-amber-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
+      >
+        {busy ? "Enrolling..." : "Enroll"}
+      </button>
+      {message && <p className="mt-2 max-w-xs text-sm text-amber-800">{message}</p>}
+    </div>
+  );
+}

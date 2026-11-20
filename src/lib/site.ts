@@ -1,0 +1,8 @@
+export const SITE = {
+  name: "Africa Data Academy",
+  tagline: "Practical data analytics with real African datasets.",
+  github: "https://github.com/sylvermuhirwa/africa-data-academy",
+  creator: "sylvermuhirwa",
+  demoEmail: "demo.learner@example.com",
+  demoPassword: "Demo#Learner2026",
+};
