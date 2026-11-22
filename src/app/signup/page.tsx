@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -99,6 +99,12 @@ export default function SignupPage() {
   const [info, setInfo] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [next, setNext] = useState("");
+
+  useEffect(() => {
+    const n = new URLSearchParams(window.location.search).get("next");
+    if (n && n.startsWith("/") && !n.startsWith("//")) setNext(n);
+  }, []);
 
   const rules = [
     { label: "At least 8 characters", ok: password.length >= 8 },
@@ -142,7 +148,7 @@ export default function SignupPage() {
       email: email.trim(),
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/my-learning`,
+        emailRedirectTo: `${window.location.origin}${next || "/my-learning"}`,
         data: {
           full_name: fullName.trim(),
           birth_year: String(year),
@@ -162,7 +168,7 @@ export default function SignupPage() {
       return;
     }
     if (data.session) {
-      router.push("/");
+      router.push(next || "/");
       return;
     }
     setSent(true);
@@ -174,7 +180,7 @@ export default function SignupPage() {
     const { error } = await supabase.auth.resend({
       type: "signup",
       email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/my-learning` },
+      options: { emailRedirectTo: `${window.location.origin}${next || "/my-learning"}` },
     });
     if (error) setMessage(friendlyError(error.message));
     else setInfo("Sent again. Please wait a minute before asking again.");

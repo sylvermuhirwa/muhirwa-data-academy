@@ -66,10 +66,10 @@ export default function EnrollButton({
   if (state === "guest") {
     return (
       <Link
-        href="/login"
+        href={`/login?next=/courses/${courseId}`}
         className="inline-block rounded bg-amber-600 px-5 py-3 font-semibold text-white"
       >
-        Log in to enroll
+        Enroll
       </Link>
     );
   }

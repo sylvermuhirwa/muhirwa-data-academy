@@ -19,22 +19,25 @@ export default function DemoButton() {
     });
     setBusy(false);
     if (error) {
-      setMessage("The demo is not available right now. Please try again later.");
+      setMessage("The guest preview is not available right now. Please try again later.");
     } else {
       router.push("/my-learning");
     }
   }
 
   return (
-    <div>
+    <div className="text-center">
       <button
         type="button"
         onClick={startDemo}
         disabled={busy}
         className="rounded bg-gray-900 px-6 py-3 font-semibold text-white disabled:opacity-50"
       >
-        {busy ? "Opening demo..." : "Try Live Demo"}
+        {busy ? "Opening..." : "Explore as a guest"}
       </button>
+      <p className="mt-1 text-xs text-gray-500">
+        Sample learner account. Nothing is saved.
+      </p>
       {message && <p className="mt-2 text-sm text-red-600">{message}</p>}
     </div>
   );

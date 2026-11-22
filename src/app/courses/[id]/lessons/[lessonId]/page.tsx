@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import Quiz from "@/components/Quiz";
 import Tutor from "@/components/Tutor";
 import CompleteButton from "@/components/CompleteButton";
+import LessonNav from "@/components/LessonNav";
 
 function toEmbedUrl(url: string | null) {
   if (!url) return null;
@@ -71,6 +72,8 @@ async function LessonDetails({
         </Link>
       </div>
 
+      <LessonNav courseId={id} lessonId={lessonId} variant="top" />
+
       <h1 className="mt-4 text-3xl font-bold">{lesson.title}</h1>
 
       {embedUrl && (
@@ -100,9 +103,10 @@ async function LessonDetails({
         <p className="mt-4 text-gray-500">Content for this item is coming soon.</p>
       )}
 
-      <Quiz lessonId={lessonId} />
+      <Quiz lessonId={lessonId} itemType={lesson.item_type} />
 
-      <CompleteButton lessonId={lessonId} />
+      <CompleteButton lessonId={lessonId} itemType={lesson.item_type} />
+
 
       {resources && resources.length > 0 && (
         <div className="mt-8">
@@ -130,6 +134,8 @@ async function LessonDetails({
       )}
 
       <Tutor lessonId={lessonId} />
+
+      <LessonNav courseId={id} lessonId={lessonId} variant="bottom" />
     </div>
   );
 }

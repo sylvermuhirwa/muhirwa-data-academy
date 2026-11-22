@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -15,6 +15,12 @@ export default function LoginPage() {
   const [notConfirmed, setNotConfirmed] = useState(false);
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
+  const [next, setNext] = useState("");
+
+  useEffect(() => {
+    const n = new URLSearchParams(window.location.search).get("next");
+    if (n && n.startsWith("/") && !n.startsWith("//")) setNext(n);
+  }, []);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -37,7 +43,7 @@ export default function LoginPage() {
         setMessage(error.message);
       }
     } else {
-      router.push("/");
+      router.push(next || "/");
     }
   }
 
@@ -101,6 +107,11 @@ export default function LoginPage() {
           </div>
 
           {message && <p className="text-red-600">{message}</p>}
+          <p className="text-sm">
+            <Link href="/forgot-password" className="text-amber-700 underline">
+              Forgot your password?
+            </Link>
+          </p>
           {info && <p className="text-green-700">{info}</p>}
           {notConfirmed && (
             <button
@@ -123,7 +134,10 @@ export default function LoginPage() {
 
         <p className="mt-4 text-center text-gray-600">
           New here?{" "}
-          <Link href="/signup" className="text-amber-700 underline">
+          <Link
+            href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`}
+            className="text-amber-700 underline"
+          >
             Create an account
           </Link>
         </p>
