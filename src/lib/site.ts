@@ -1,5 +1,5 @@
 export const SITE = {
-  name: "Africa Data Academy",
+  name: "Muhirwa Data Academy",
   tagline: "Practical data analytics with real African datasets.",
   github: "https://github.com/sylvermuhirwa/africa-data-academy",
   creator: "sylvermuhirwa",
