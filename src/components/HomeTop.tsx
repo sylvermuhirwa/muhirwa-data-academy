@@ -104,13 +104,13 @@ export default function HomeTop() {
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             href="/my-learning"
-            className="rounded bg-green-600 px-6 py-3 font-semibold text-white"
+            className="rounded bg-blue-800 px-6 py-3 font-semibold text-white"
           >
             Continue learning
           </Link>
           <a
             href="#courses"
-            className="rounded border border-amber-600 px-6 py-3 font-semibold text-amber-700"
+            className="rounded border border-blue-800 px-6 py-3 font-semibold text-blue-800"
           >
             Browse courses
           </a>
@@ -133,7 +133,7 @@ export default function HomeTop() {
           <DemoButton />
           <a
             href="#courses"
-            className="rounded bg-amber-600 px-6 py-3 font-semibold text-white"
+            className="rounded bg-blue-800 px-6 py-3 font-semibold text-white"
           >
             Browse courses
           </a>
@@ -155,7 +155,7 @@ export default function HomeTop() {
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {STEPS.map((s, i) => (
             <div key={s.title} className="rounded-lg border bg-white p-5">
-              <p className="text-sm font-semibold text-amber-700">Step {i + 1}</p>
+              <p className="text-sm font-semibold text-blue-800">Step {i + 1}</p>
               <h3 className="mt-1 font-semibold">{s.title}</h3>
               <p className="mt-1 text-gray-600">{s.text}</p>
             </div>

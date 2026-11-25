@@ -120,11 +120,11 @@ export default function LessonNav({
   if (variant === "top") {
     return (
       <div className="mt-3 flex flex-wrap gap-4 text-sm">
-        <Link href={moduleHref} className="text-amber-700 underline">
+        <Link href={moduleHref} className="text-blue-800 underline">
           ← Back to module
         </Link>
         {prev && (
-          <Link href={lessonHref(prev.id)} className="text-amber-700 underline">
+          <Link href={lessonHref(prev.id)} className="text-blue-800 underline">
             ← Previous: {prev.title}
           </Link>
         )}
@@ -135,7 +135,7 @@ export default function LessonNav({
   if (!info.loggedIn) return null;
 
   const greenButton =
-    "inline-block rounded bg-green-600 px-5 py-3 font-semibold text-white";
+    "inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white";
 
   let right: ReactNode = null;
   if (next) {
@@ -193,7 +193,7 @@ export default function LessonNav({
     right = (
       <Link
         href={moduleHref}
-        className="inline-block rounded border border-green-600 px-5 py-3 font-semibold text-green-700"
+        className="inline-block rounded border border-blue-800 px-5 py-3 font-semibold text-blue-800"
       >
         Back to module
       </Link>
@@ -206,7 +206,7 @@ export default function LessonNav({
         {prev && (
           <Link
             href={lessonHref(prev.id)}
-            className="inline-block rounded border border-amber-600 px-5 py-3 font-semibold text-amber-700"
+            className="inline-block rounded border border-blue-800 px-5 py-3 font-semibold text-blue-800"
           >
             ← Previous lesson
           </Link>

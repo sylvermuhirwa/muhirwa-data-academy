@@ -291,7 +291,7 @@ export default function InstructorPage() {
             This page is only for instructors. Please log in with an instructor
             account.
           </p>
-          <Link href="/login" className="mt-4 inline-block text-amber-700 underline">
+          <Link href="/login" className="mt-4 inline-block text-blue-800 underline">
             Go to login
           </Link>
         </div>
@@ -302,18 +302,18 @@ export default function InstructorPage() {
   const box = "mt-3 space-y-4 rounded-lg border bg-white p-6";
   const input = "mt-1 w-full rounded border p-2";
   const button =
-    "rounded bg-amber-600 px-5 py-3 font-semibold text-white disabled:opacity-50";
+    "rounded bg-blue-800 px-5 py-3 font-semibold text-white disabled:opacity-50";
 
   return (
     <main className="min-h-screen bg-slate-50 p-6 text-gray-900">
       <div className="mx-auto max-w-2xl">
-        <Link href="/" className="text-amber-700 underline">
+        <Link href="/" className="text-blue-800 underline">
           ← Home
         </Link>
         <h1 className="mt-4 text-3xl font-bold">Instructor Dashboard</h1>
         <Link
           href="/instructor/quiz"
-          className="mt-3 inline-block rounded border border-amber-600 px-4 py-2 font-semibold text-amber-700"
+          className="mt-3 inline-block rounded border border-blue-800 px-4 py-2 font-semibold text-blue-800"
         >
           Add quiz questions
         </Link>
@@ -354,7 +354,7 @@ export default function InstructorPage() {
             />
             Published (visible to learners)
           </label>
-          {courseMessage && <p className="text-amber-800">{courseMessage}</p>}
+          {courseMessage && <p className="text-blue-900">{courseMessage}</p>}
           <button type="button" onClick={addCourse} className={button}>
             Save course
           </button>
@@ -406,7 +406,7 @@ export default function InstructorPage() {
             />
             Published (visible to learners)
           </label>
-          {moduleMessage && <p className="text-amber-800">{moduleMessage}</p>}
+          {moduleMessage && <p className="text-blue-900">{moduleMessage}</p>}
           <button type="button" onClick={addModule} className={button}>
             Save module
           </button>
@@ -506,7 +506,7 @@ export default function InstructorPage() {
             />
             Published (visible to learners)
           </label>
-          {lessonMessage && <p className="text-amber-800">{lessonMessage}</p>}
+          {lessonMessage && <p className="text-blue-900">{lessonMessage}</p>}
           <button
             type="button"
             onClick={addLesson}
@@ -567,7 +567,7 @@ export default function InstructorPage() {
               className="mt-1 w-full"
             />
           </div>
-          {resourceMessage && <p className="text-amber-800">{resourceMessage}</p>}
+          {resourceMessage && <p className="text-blue-900">{resourceMessage}</p>}
           <button
             type="button"
             onClick={addResource}

@@ -172,7 +172,7 @@ export default function QuizEditorPage() {
             This page is only for instructors. Please log in with an instructor
             account.
           </p>
-          <Link href="/login" className="mt-4 inline-block text-amber-700 underline">
+          <Link href="/login" className="mt-4 inline-block text-blue-800 underline">
             Go to login
           </Link>
         </div>
@@ -185,7 +185,7 @@ export default function QuizEditorPage() {
   return (
     <main className="min-h-screen bg-slate-50 p-6 text-gray-900">
       <div className="mx-auto max-w-2xl">
-        <Link href="/instructor" className="text-amber-700 underline">
+        <Link href="/instructor" className="text-blue-800 underline">
           ← Instructor Dashboard
         </Link>
         <h1 className="mt-4 text-3xl font-bold">Quiz questions</h1>
@@ -306,13 +306,13 @@ export default function QuizEditorPage() {
             />
           </div>
 
-          {message && <p className="text-amber-800">{message}</p>}
+          {message && <p className="text-blue-900">{message}</p>}
 
           <button
             type="button"
             onClick={saveQuestion}
             disabled={saving}
-            className="rounded bg-amber-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
+            className="rounded bg-blue-800 px-5 py-3 font-semibold text-white disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save question"}
           </button>

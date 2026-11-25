@@ -80,7 +80,7 @@ export default function AuthBar() {
             type="button"
             onClick={() => setOpen(!open)}
             aria-label="Open account menu"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-600 font-semibold text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-800 font-semibold text-white"
           >
             {initial}
           </button>
@@ -95,7 +95,7 @@ export default function AuthBar() {
                 <Link
                   href="/my-learning"
                   onClick={() => setOpen(false)}
-                  className="block rounded px-2 py-2 hover:bg-amber-50"
+                  className="block rounded px-2 py-2 hover:bg-slate-50"
                 >
                   My Learning
                 </Link>
@@ -103,7 +103,7 @@ export default function AuthBar() {
                   <Link
                     href="/instructor"
                     onClick={() => setOpen(false)}
-                    className="block rounded px-2 py-2 hover:bg-amber-50"
+                    className="block rounded px-2 py-2 hover:bg-slate-50"
                   >
                     Instructor Dashboard
                   </Link>
@@ -123,13 +123,13 @@ export default function AuthBar() {
         <div className="flex items-center gap-2">
           <Link
             href="/login"
-            className="rounded border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700"
+            className="rounded border border-blue-800 px-4 py-2 text-sm font-semibold text-blue-800"
           >
             Log in
           </Link>
           <Link
             href="/signup"
-            className="rounded bg-amber-600 px-4 py-2 text-sm font-semibold text-white"
+            className="rounded bg-blue-800 px-4 py-2 text-sm font-semibold text-white"
           >
             Sign up
           </Link>

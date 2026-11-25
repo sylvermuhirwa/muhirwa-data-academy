@@ -89,7 +89,7 @@ export default function CompleteButton({
   if (state === "guest") {
     return (
       <p className="mt-6 text-gray-600">
-        <Link href="/login" className="text-amber-700 underline">
+        <Link href="/login" className="text-blue-800 underline">
           Log in
         </Link>{" "}
         to track your progress.
@@ -106,12 +106,12 @@ export default function CompleteButton({
           type="button"
           onClick={complete}
           disabled={busy}
-          className="rounded bg-green-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
+          className="rounded bg-blue-800 px-5 py-3 font-semibold text-white disabled:opacity-50"
         >
           {busy ? "Saving..." : "Mark as complete"}
         </button>
       )}
-      {message && <p className="mt-2 text-sm text-amber-800">{message}</p>}
+      {message && <p className="mt-2 text-sm text-blue-900">{message}</p>}
     </div>
   );
 }

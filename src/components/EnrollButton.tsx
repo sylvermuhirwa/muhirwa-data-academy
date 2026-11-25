@@ -67,7 +67,7 @@ export default function EnrollButton({
     return (
       <Link
         href={`/login?next=/courses/${courseId}`}
-        className="inline-block rounded bg-amber-600 px-5 py-3 font-semibold text-white"
+        className="inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white"
       >
         Enroll
       </Link>
@@ -78,7 +78,7 @@ export default function EnrollButton({
     return (
       <Link
         href={`/courses/${courseId}`}
-        className="inline-block rounded bg-green-600 px-5 py-3 font-semibold text-white"
+        className="inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white"
       >
         Open course
       </Link>
@@ -104,11 +104,11 @@ export default function EnrollButton({
         type="button"
         onClick={enroll}
         disabled={busy}
-        className="rounded bg-amber-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
+        className="rounded bg-blue-800 px-5 py-3 font-semibold text-white disabled:opacity-50"
       >
         {busy ? "Enrolling..." : "Enroll"}
       </button>
-      {message && <p className="mt-2 max-w-xs text-sm text-amber-800">{message}</p>}
+      {message && <p className="mt-2 max-w-xs text-sm text-blue-900">{message}</p>}
     </div>
   );
 }

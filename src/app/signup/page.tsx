@@ -190,7 +190,7 @@ export default function SignupPage() {
 
   if (sent) {
     return (
-      <main className="min-h-screen bg-amber-50 p-6 text-gray-900">
+      <main className="min-h-screen bg-slate-50 p-6 text-gray-900">
         <div className="mx-auto max-w-md">
           <div className="mt-8 rounded-lg border bg-white p-6">
             <h1 className="text-2xl font-bold">Check your email</h1>
@@ -204,12 +204,12 @@ export default function SignupPage() {
             <button
               type="button"
               onClick={resend}
-              className="mt-4 text-amber-700 underline"
+              className="mt-4 text-blue-800 underline"
             >
               Resend the email
             </button>
             <p className="mt-6">
-              <Link href="/login" className="text-amber-700 underline">
+              <Link href="/login" className="text-blue-800 underline">
                 Go to log in
               </Link>
             </p>
@@ -220,9 +220,9 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="min-h-screen bg-amber-50 p-6 text-gray-900">
+    <main className="min-h-screen bg-slate-50 p-6 text-gray-900">
       <div className="mx-auto max-w-md">
-        <Link href="/" className="text-amber-700 underline">
+        <Link href="/" className="text-blue-800 underline">
           ← Home
         </Link>
         <h1 className="mt-4 text-3xl font-bold">Create your account</h1>
@@ -343,7 +343,7 @@ export default function SignupPage() {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded bg-amber-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
+            className="w-full rounded bg-blue-800 px-5 py-3 font-semibold text-white disabled:opacity-50"
           >
             {busy ? "Creating account..." : "Create account"}
           </button>
@@ -351,7 +351,7 @@ export default function SignupPage() {
 
         <p className="mt-4 text-center text-gray-600">
           Already have an account?{" "}
-          <Link href="/login" className="text-amber-700 underline">
+          <Link href="/login" className="text-blue-800 underline">
             Log in
           </Link>
         </p>

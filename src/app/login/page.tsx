@@ -59,9 +59,9 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-amber-50 p-6 text-gray-900">
+    <main className="min-h-screen bg-slate-50 p-6 text-gray-900">
       <div className="mx-auto max-w-md">
-        <Link href="/" className="text-amber-700 underline">
+        <Link href="/" className="text-blue-800 underline">
           ← Home
         </Link>
         <h1 className="mt-4 text-3xl font-bold">Log in</h1>
@@ -108,7 +108,7 @@ export default function LoginPage() {
 
           {message && <p className="text-red-600">{message}</p>}
           <p className="text-sm">
-            <Link href="/forgot-password" className="text-amber-700 underline">
+            <Link href="/forgot-password" className="text-blue-800 underline">
               Forgot your password?
             </Link>
           </p>
@@ -117,7 +117,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={resend}
-              className="text-amber-700 underline"
+              className="text-blue-800 underline"
             >
               Resend confirmation email
             </button>
@@ -126,7 +126,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded bg-amber-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
+            className="w-full rounded bg-blue-800 px-5 py-3 font-semibold text-white disabled:opacity-50"
           >
             {busy ? "Logging in..." : "Log in"}
           </button>
@@ -136,7 +136,7 @@ export default function LoginPage() {
           New here?{" "}
           <Link
             href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`}
-            className="text-amber-700 underline"
+            className="text-blue-800 underline"
           >
             Create an account
           </Link>

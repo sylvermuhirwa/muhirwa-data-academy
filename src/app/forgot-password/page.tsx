@@ -34,9 +34,9 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen bg-amber-50 p-6 text-gray-900">
+    <main className="min-h-screen bg-slate-50 p-6 text-gray-900">
       <div className="mx-auto max-w-md">
-        <Link href="/login" className="text-amber-700 underline">
+        <Link href="/login" className="text-blue-800 underline">
           ← Back to log in
         </Link>
         <h1 className="mt-4 text-3xl font-bold">Forgot your password?</h1>
@@ -73,7 +73,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded bg-amber-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
+              className="w-full rounded bg-blue-800 px-5 py-3 font-semibold text-white disabled:opacity-50"
             >
               {busy ? "Sending..." : "Send reset link"}
             </button>

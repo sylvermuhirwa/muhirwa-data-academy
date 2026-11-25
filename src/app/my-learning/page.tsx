@@ -79,10 +79,10 @@ export default function MyLearningPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-amber-50 p-6 text-gray-900">
+    <main className="min-h-screen bg-slate-50 p-6 text-gray-900">
       <div className="mx-auto max-w-3xl">
         <AuthBar />
-        <Link href="/" className="text-amber-700 underline">
+        <Link href="/" className="text-blue-800 underline">
           ← Home
         </Link>
         <h1 className="mt-4 text-3xl font-bold">My Learning</h1>
@@ -94,7 +94,7 @@ export default function MyLearningPage() {
             <p>Please log in to see your courses and progress.</p>
             <Link
               href="/login"
-              className="mt-4 inline-block rounded bg-amber-600 px-5 py-3 font-semibold text-white"
+              className="mt-4 inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white"
             >
               Log in / Sign up
             </Link>
@@ -104,7 +104,7 @@ export default function MyLearningPage() {
         {state === "ready" && cards.length === 0 && (
           <div className="mt-6 rounded-lg border bg-white p-5">
             <p className="text-gray-600">You have not joined any course yet.</p>
-            <Link href="/#courses" className="mt-3 inline-block text-amber-700 underline">
+            <Link href="/#courses" className="mt-3 inline-block text-blue-800 underline">
               Browse courses
             </Link>
           </div>
@@ -120,7 +120,7 @@ export default function MyLearningPage() {
                   <p className="mt-1 text-gray-600">{c.description}</p>
                   <div className="mt-4 h-3 overflow-hidden rounded bg-gray-200">
                     <div
-                      className="h-full bg-green-600"
+                      className="h-full bg-blue-800"
                       style={{ width: `${percent}%` }}
                     />
                   </div>
@@ -129,7 +129,7 @@ export default function MyLearningPage() {
                   </p>
                   <Link
                     href={`/courses/${c.id}`}
-                    className="mt-4 inline-block rounded bg-green-600 px-5 py-3 font-semibold text-white"
+                    className="mt-4 inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white"
                   >
                     Open course
                   </Link>

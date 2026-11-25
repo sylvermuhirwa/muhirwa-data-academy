@@ -260,7 +260,7 @@ export default function Quiz({
             "mt-4 rounded p-3 font-semibold " +
             (graded.score === graded.total
               ? "bg-green-50 text-green-800"
-              : "bg-amber-100 text-amber-900")
+              : "bg-blue-100 text-blue-900")
           }
         >
           Your score: {graded.score} / {graded.total}
@@ -336,7 +336,7 @@ export default function Quiz({
           <button
             type="button"
             onClick={retry}
-            className="rounded border border-amber-600 px-5 py-3 font-semibold text-amber-700"
+            className="rounded border border-blue-800 px-5 py-3 font-semibold text-blue-800"
           >
             Try again
           </button>
@@ -345,7 +345,7 @@ export default function Quiz({
             <button
               type="button"
               onClick={retry}
-              className="rounded border border-amber-600 px-5 py-3 font-semibold text-amber-700"
+              className="rounded border border-blue-800 px-5 py-3 font-semibold text-blue-800"
             >
               Take it again
             </button>
@@ -355,7 +355,7 @@ export default function Quiz({
             type="button"
             onClick={submit}
             disabled={busy}
-            className="rounded bg-amber-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
+            className="rounded bg-blue-800 px-5 py-3 font-semibold text-white disabled:opacity-50"
           >
             {busy ? "Checking..." : isExam ? "Submit exam" : "Submit answers"}
           </button>

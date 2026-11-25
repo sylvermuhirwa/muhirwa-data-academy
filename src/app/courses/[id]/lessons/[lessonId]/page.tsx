@@ -37,7 +37,7 @@ async function LessonDetails({
   if (!lesson) {
     return (
       <div>
-        <Link href={`/courses/${id}`} className="text-amber-700 underline">
+        <Link href={`/courses/${id}`} className="text-blue-800 underline">
           ← Back to course
         </Link>
         <p className="mt-6 text-gray-600">Lesson not found.</p>
@@ -64,7 +64,7 @@ async function LessonDetails({
   return (
     <div>
       <div className="flex flex-wrap gap-4">
-        <Link href={`/courses/${id}`} className="text-amber-700 underline">
+        <Link href={`/courses/${id}`} className="text-blue-800 underline">
           ← Back to course
         </Link>
         <Link href="/" className="text-gray-600 underline">
@@ -87,7 +87,7 @@ async function LessonDetails({
           href={slidesUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 inline-block rounded bg-amber-600 px-5 py-3 font-semibold text-white"
+          className="mt-4 inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white"
         >
           Open Slides (PDF)
         </a>
@@ -120,7 +120,7 @@ async function LessonDetails({
                 <a
                   key={r.id}
                   href={url}
-                  className="flex items-center gap-3 rounded-lg border bg-white p-3 hover:border-amber-600"
+                  className="flex items-center gap-3 rounded-lg border bg-white p-3 hover:border-blue-800"
                 >
                   <span className="rounded bg-gray-100 px-2 py-1 text-xs text-gray-700">
                     {KIND_LABELS[r.kind] ?? r.kind}
@@ -146,7 +146,7 @@ export default function LessonPage({
   params: Promise<{ id: string; lessonId: string }>;
 }) {
   return (
-    <main className="min-h-screen bg-amber-50 p-6 text-gray-900">
+    <main className="min-h-screen bg-slate-50 p-6 text-gray-900">
       <div className="mx-auto max-w-3xl">
         <Suspense fallback={<p className="text-gray-500">Loading...</p>}>
           <LessonDetails params={params} />

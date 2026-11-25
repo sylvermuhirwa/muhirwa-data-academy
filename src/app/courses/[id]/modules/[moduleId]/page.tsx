@@ -140,10 +140,10 @@ export default function ModulePage() {
   }, [id, moduleId]);
 
   return (
-    <main className="min-h-screen bg-amber-50 p-6 text-gray-900">
+    <main className="min-h-screen bg-slate-50 p-6 text-gray-900">
       <div className="mx-auto max-w-3xl">
         <AuthBar />
-        <Link href={`/courses/${id}`} className="text-amber-700 underline">
+        <Link href={`/courses/${id}`} className="text-blue-800 underline">
           ← Back to course
         </Link>
         <h1 className="mt-4 text-3xl font-bold">My Learning</h1>
@@ -155,7 +155,7 @@ export default function ModulePage() {
             <p>Please log in to open this module.</p>
             <Link
               href="/login"
-              className="mt-4 inline-block rounded bg-amber-600 px-5 py-3 font-semibold text-white"
+              className="mt-4 inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white"
             >
               Log in
             </Link>
@@ -169,7 +169,7 @@ export default function ModulePage() {
         {page.kind === "not_enrolled" && (
           <p className="mt-6 text-gray-600">
             You need to enroll in this course first.{" "}
-            <Link href="/#courses" className="text-amber-700 underline">
+            <Link href="/#courses" className="text-blue-800 underline">
               Go to courses
             </Link>
           </p>
@@ -232,7 +232,7 @@ export default function ModulePage() {
                   <Link
                     key={l.id}
                     href={`/courses/${id}/lessons/${l.id}`}
-                    className="block rounded-lg border bg-white p-4 hover:border-amber-600"
+                    className="block rounded-lg border bg-white p-4 hover:border-blue-800"
                   >
                     {row}
                   </Link>

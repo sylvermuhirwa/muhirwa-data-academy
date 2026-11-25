@@ -36,7 +36,7 @@ async function DatasetList({
 
   return (
     <div>
-      <Link href={`/courses/${id}`} className="text-amber-700 underline">
+      <Link href={`/courses/${id}`} className="text-blue-800 underline">
         ← Back to course
       </Link>
       <h1 className="mt-4 text-3xl font-bold">Datasets and files</h1>
@@ -54,7 +54,7 @@ async function DatasetList({
               <a
                 key={r.id}
                 href={url}
-                className="flex items-center gap-3 rounded-lg border bg-white p-3 hover:border-amber-600"
+                className="flex items-center gap-3 rounded-lg border bg-white p-3 hover:border-blue-800"
               >
                 <span className="rounded bg-gray-100 px-2 py-1 text-xs text-gray-700">
                   {KIND_LABELS[r.kind] ?? r.kind}
@@ -77,7 +77,7 @@ export default function DatasetsPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <main className="min-h-screen bg-amber-50 p-6 text-gray-900">
+    <main className="min-h-screen bg-slate-50 p-6 text-gray-900">
       <div className="mx-auto max-w-3xl">
         <Suspense fallback={<p className="text-gray-500">Loading...</p>}>
           <DatasetList params={params} />

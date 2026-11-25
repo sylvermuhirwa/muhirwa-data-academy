@@ -134,10 +134,10 @@ export default function CoursePage() {
   }, [id]);
 
   return (
-    <main className="min-h-screen bg-amber-50 p-6 text-gray-900">
+    <main className="min-h-screen bg-slate-50 p-6 text-gray-900">
       <div className="mx-auto max-w-3xl">
         <AuthBar />
-        <Link href="/" className="text-amber-700 underline">
+        <Link href="/" className="text-blue-800 underline">
           ← All courses
         </Link>
 
@@ -150,7 +150,7 @@ export default function CoursePage() {
           <div>
             <h1 className="mt-4 text-3xl font-bold">{view.course.title}</h1>
             <p className="mt-2 text-gray-600">{view.course.description}</p>
-            <p className="mt-3 font-semibold text-amber-700">
+            <p className="mt-3 font-semibold text-blue-800">
               {view.course.price_rwf === 0 ? "Free" : `${view.course.price_rwf} RWF`}
             </p>
 
@@ -210,7 +210,7 @@ export default function CoursePage() {
                       ) : (
                         <Link
                           href={`/courses/${view.course.id}/modules/${m.id}`}
-                          className="inline-block rounded bg-green-600 px-5 py-3 text-center font-semibold text-white"
+                          className="inline-block rounded bg-blue-800 px-5 py-3 text-center font-semibold text-white"
                         >
                           {m.total > 0 && m.done >= m.total
                             ? "Review"
@@ -228,7 +228,7 @@ export default function CoursePage() {
             {view.enrolled && (
               <Link
                 href={`/courses/${view.course.id}/datasets`}
-                className="mt-6 inline-block rounded border border-amber-600 px-4 py-2 font-semibold text-amber-700"
+                className="mt-6 inline-block rounded border border-blue-800 px-4 py-2 font-semibold text-blue-800"
               >
                 Datasets and files
               </Link>

@@ -35,7 +35,7 @@ async function CourseList() {
               <div>
                 <h3 className="text-xl font-semibold">{course.title}</h3>
                 <p className="mt-1 text-gray-600">{course.description}</p>
-                <p className="mt-3 font-semibold text-amber-700">
+                <p className="mt-3 font-semibold text-blue-800">
                   {course.price_rwf === 0 ? "Free" : `${course.price_rwf} RWF`}
                 </p>
               </div>
@@ -44,7 +44,7 @@ async function CourseList() {
               </div>
             </div>
 
-            <details className="mt-4 rounded border bg-amber-50">
+            <details className="mt-4 rounded border bg-slate-50">
               <summary className="cursor-pointer px-4 py-3 font-semibold">
                 What&apos;s inside ({own.length} {own.length === 1 ? "module" : "modules"})
               </summary>
@@ -73,7 +73,7 @@ async function CourseList() {
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-amber-50 px-6 pb-6 pt-4 text-gray-900">
+    <main className="min-h-screen bg-slate-50 px-6 pb-6 pt-4 text-gray-900">
       <div className="mx-auto max-w-3xl">
         <AuthBar />
         <HomeTop />

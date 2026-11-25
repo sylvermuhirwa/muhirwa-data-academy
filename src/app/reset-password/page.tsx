@@ -70,7 +70,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen bg-amber-50 p-6 text-gray-900">
+    <main className="min-h-screen bg-slate-50 p-6 text-gray-900">
       <div className="mx-auto max-w-md">
         <h1 className="mt-4 text-3xl font-bold">Set a new password</h1>
 
@@ -79,7 +79,7 @@ export default function ResetPasswordPage() {
             <p className="font-semibold text-green-700">✓ Your password was changed.</p>
             <Link
               href="/login"
-              className="mt-4 inline-block rounded bg-amber-600 px-5 py-3 font-semibold text-white"
+              className="mt-4 inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white"
             >
               Log in
             </Link>
@@ -97,7 +97,7 @@ export default function ResetPasswordPage() {
             </p>
             <Link
               href="/forgot-password"
-              className="mt-4 inline-block text-amber-700 underline"
+              className="mt-4 inline-block text-blue-800 underline"
             >
               Request a new link
             </Link>
@@ -155,7 +155,7 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded bg-amber-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
+              className="w-full rounded bg-blue-800 px-5 py-3 font-semibold text-white disabled:opacity-50"
             >
               {busy ? "Saving..." : "Save new password"}
             </button>

@@ -52,7 +52,7 @@ export default function Tutor({ lessonId }: { lessonId: string }) {
             className={
               "whitespace-pre-wrap rounded-lg p-3 " +
               (m.role === "user"
-                ? "ml-8 bg-amber-100"
+                ? "ml-8 bg-blue-100"
                 : "mr-8 bg-gray-100")
             }
           >
@@ -79,7 +79,7 @@ export default function Tutor({ lessonId }: { lessonId: string }) {
           type="button"
           onClick={send}
           disabled={busy}
-          className="rounded bg-amber-600 px-4 py-2 font-semibold text-white disabled:opacity-50"
+          className="rounded bg-blue-800 px-4 py-2 font-semibold text-white disabled:opacity-50"
         >
           Ask
         </button>
