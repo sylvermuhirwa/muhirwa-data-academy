@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@supabase/supabase-js";
 
 const MODELS = Array.from(
   new Set(
@@ -13,15 +13,15 @@ const LIMIT = 20;
 const WINDOW_MS = 60 * 60 * 1000;
 const hits = new Map<string, number[]>();
 
-function tooMany(ip: string) {
+function tooMany(key: string) {
   const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+  const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
   if (recent.length >= LIMIT) {
-    hits.set(ip, recent);
+    hits.set(key, recent);
     return true;
   }
   recent.push(now);
-  hits.set(ip, recent);
+  hits.set(key, recent);
   return false;
 }
 
@@ -69,8 +69,33 @@ export async function POST(req: Request) {
     );
   }
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-  if (tooMany(ip)) {
+  const authHeader = req.headers.get("authorization") ?? "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  if (!token) {
+    return NextResponse.json(
+      { error: "Please log in to use the tutor." },
+      { status: 401 }
+    );
+  }
+
+  const db = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    }
+  );
+
+  const { data: userData, error: userError } = await db.auth.getUser(token);
+  if (userError || !userData.user) {
+    return NextResponse.json(
+      { error: "Your session has expired. Please log in again." },
+      { status: 401 }
+    );
+  }
+
+  if (tooMany(userData.user.id)) {
     return NextResponse.json(
       { error: "You have asked many questions. Please try again in a little while." },
       { status: 429 }
@@ -103,20 +128,36 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Bad request." }, { status: 400 });
   }
 
-  const { data: lesson } = await supabase
+  const { data: allowed } = await db.rpc("can_access_lesson", {
+    p_lesson: lessonId,
+  });
+  if (allowed !== true) {
+    return NextResponse.json(
+      { error: "This lesson is locked for your account." },
+      { status: 403 }
+    );
+  }
+
+  const { data: lesson } = await db
     .from("lessons")
-    .select("title, transcript")
+    .select("title")
     .eq("id", lessonId)
     .eq("is_published", true)
-    .single();
+    .maybeSingle();
 
   if (!lesson) {
     return NextResponse.json({ error: "Lesson not found." }, { status: 404 });
   }
 
-  const material = (lesson.transcript ?? "").slice(0, 20000);
+  const { data: content } = await db
+    .from("lesson_content")
+    .select("transcript")
+    .eq("lesson_id", lessonId)
+    .maybeSingle();
 
-  const system = `You are the friendly AI tutor of Africa Data Academy, helping learners in Rwanda and across Africa learn practical data analytics (Excel, SQL, Power BI, Python).
+  const material = (content?.transcript ?? "").slice(0, 20000);
+
+  const system = `You are the friendly AI tutor of ${"Muhirwa Data Academy"}, helping learners in Rwanda and across Africa learn practical data analytics (Excel, SQL, Power BI, Python).
 
 The learner is studying this lesson: "${lesson.title}".
 

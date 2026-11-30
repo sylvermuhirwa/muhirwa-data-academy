@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 type Msg = { role: "user" | "model"; text: string };
 
@@ -20,9 +21,19 @@ export default function Tutor({ lessonId }: { lessonId: string }) {
     setBusy(true);
 
     try {
+      const { data: sess } = await supabase.auth.getSession();
+      const token = sess.session?.access_token;
+      if (!token) {
+        setError("Please log in to use the tutor.");
+        setBusy(false);
+        return;
+      }
       const res = await fetch("/api/tutor", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ lessonId, messages: next }),
       });
       const data = await res.json();
@@ -51,9 +62,7 @@ export default function Tutor({ lessonId }: { lessonId: string }) {
             key={i}
             className={
               "whitespace-pre-wrap rounded-lg p-3 " +
-              (m.role === "user"
-                ? "ml-8 bg-blue-100"
-                : "mr-8 bg-gray-100")
+              (m.role === "user" ? "ml-8 bg-blue-100" : "mr-8 bg-gray-100")
             }
           >
             {m.text.replace(/\*\*/g, "").replace(/`/g, "")}
