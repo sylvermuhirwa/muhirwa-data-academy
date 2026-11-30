@@ -9,7 +9,7 @@ async function CourseList() {
   const { data: courses, error } = await supabase
     .from("courses")
     .select("id, title, description, price_rwf")
-    .eq("is_published", true);
+    .eq("is_published", true).order("created_at");
 
   if (error) {
     return <p className="text-red-600">Could not load courses: {error.message}</p>;
@@ -27,7 +27,7 @@ async function CourseList() {
 
   return (
     <div className="mt-6 space-y-4">
-      {courses.map((course) => {
+      {courses.map((course, index) => {
         const own = (modules ?? []).filter((m) => m.course_id === course.id);
         return (
           <div key={course.id} className="rounded-lg border bg-white p-5">
@@ -40,7 +40,7 @@ async function CourseList() {
                 </p>
               </div>
               <div className="shrink-0">
-                <EnrollButton courseId={course.id} priceRwf={course.price_rwf} />
+                <EnrollButton courseId={course.id} priceRwf={course.price_rwf} locked={index > 0} />
               </div>
             </div>
 

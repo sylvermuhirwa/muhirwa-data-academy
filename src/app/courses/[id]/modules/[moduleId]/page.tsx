@@ -28,7 +28,7 @@ type Page =
   | { kind: "guest" }
   | { kind: "notfound" }
   | { kind: "not_enrolled" }
-  | { kind: "locked"; title: string }
+  | { kind: "locked"; title: string; isDemo: boolean }
   | {
       kind: "ready";
       title: string;
@@ -36,6 +36,7 @@ type Page =
       position: number;
       lessons: LessonRow[];
       isDemo: boolean;
+      openId: string | null;
     };
 
 export default function ModulePage() {
@@ -66,7 +67,19 @@ export default function ModulePage() {
         return;
       }
 
-      if (!isDemo) {
+      if (isDemo) {
+        const { data: first } = await supabase
+          .from("modules")
+          .select("id")
+          .eq("course_id", id)
+          .eq("is_published", true)
+          .order("position")
+          .limit(1);
+        if (!first || first[0]?.id !== moduleId) {
+          setPage({ kind: "locked", title: mod.title, isDemo: true });
+          return;
+        }
+      } else {
         const { data: enrollment } = await supabase
           .from("enrollments")
           .select("status")
@@ -94,7 +107,7 @@ export default function ModulePage() {
           })
         );
         if (checks.some((ok) => !ok)) {
-          setPage({ kind: "locked", title: mod.title });
+          setPage({ kind: "locked", title: mod.title, isDemo: false });
           return;
         }
       }
@@ -106,6 +119,8 @@ export default function ModulePage() {
         .eq("is_published", true)
         .order("position");
       const raw = lessonData ?? [];
+      const openId =
+        (raw.find((l) => l.item_type !== "exam")?.id as string | undefined) ?? null;
 
       const { data: progress } = await supabase
         .from("lesson_progress")
@@ -134,6 +149,7 @@ export default function ModulePage() {
         position: mod.position,
         lessons,
         isDemo,
+        openId,
       });
     }
     load();
@@ -154,7 +170,7 @@ export default function ModulePage() {
           <div className="mt-6 rounded-lg border bg-white p-5">
             <p>Please log in to open this module.</p>
             <Link
-              href="/login"
+              href={`/login?next=/courses/${id}`}
               className="mt-4 inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white"
             >
               Log in
@@ -169,8 +185,8 @@ export default function ModulePage() {
         {page.kind === "not_enrolled" && (
           <p className="mt-6 text-gray-600">
             You need to enroll in this course first.{" "}
-            <Link href="/#courses" className="text-blue-800 underline">
-              Go to courses
+            <Link href={`/courses/${id}`} className="text-blue-800 underline">
+              Go to the course
             </Link>
           </p>
         )}
@@ -178,10 +194,25 @@ export default function ModulePage() {
         {page.kind === "locked" && (
           <div className="mt-6 rounded-lg border bg-white p-5">
             <h2 className="text-2xl font-bold">🔒 {page.title}</h2>
-            <p className="mt-2 text-gray-600">
-              This module is locked. Pass the previous module&apos;s final exam
-              to open it.
-            </p>
+            {page.isDemo ? (
+              <>
+                <p className="mt-2 text-gray-600">
+                  The guest preview includes only module 1. Create a free
+                  account to unlock everything.
+                </p>
+                <Link
+                  href="/signup"
+                  className="mt-4 inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white"
+                >
+                  Create a free account
+                </Link>
+              </>
+            ) : (
+              <p className="mt-2 text-gray-600">
+                This module is locked. Pass the previous module&apos;s final
+                exam to open it.
+              </p>
+            )}
           </div>
         )}
 
@@ -201,7 +232,8 @@ export default function ModulePage() {
               {page.lessons.map((l, index) => {
                 const isExam = l.item_type === "exam";
                 const others = page.lessons.filter((x) => x.item_type !== "exam");
-                const examReady = page.isDemo || others.every((x) => x.done);
+                const examReady = !page.isDemo && others.every((x) => x.done);
+                const demoLocked = page.isDemo && l.id !== page.openId;
                 const label = isExam ? "Final exam" : `${page.position}.${index + 1}`;
                 const row = (
                   <div className="flex items-center justify-between gap-3">
@@ -212,9 +244,22 @@ export default function ModulePage() {
                         {TYPE_LABELS[l.item_type] ?? l.item_type}
                       </span>
                     </div>
-                    {l.done && <span className="text-green-700">✓ Done</span>}
+                    {l.done && !page.isDemo && (
+                      <span className="text-green-700">✓ Done</span>
+                    )}
                   </div>
                 );
+                if (demoLocked) {
+                  return (
+                    <div
+                      key={l.id}
+                      className="rounded-lg border bg-gray-50 p-4 text-gray-500"
+                    >
+                      {row}
+                      <p className="mt-1 text-sm">🔒 Create an account to unlock.</p>
+                    </div>
+                  );
+                }
                 if (isExam && !examReady) {
                   return (
                     <div
@@ -239,6 +284,15 @@ export default function ModulePage() {
                 );
               })}
             </div>
+
+            {page.isDemo && (
+              <Link
+                href="/signup"
+                className="mt-6 inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white"
+              >
+                Create a free account to unlock everything
+              </Link>
+            )}
           </div>
         )}
       </div>

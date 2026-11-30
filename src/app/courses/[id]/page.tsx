@@ -31,6 +31,7 @@ type View =
       };
       enrolled: boolean;
       removed: boolean;
+      isDemo: boolean;
       modules: ModuleRow[];
     };
 
@@ -62,10 +63,11 @@ export default function CoursePage() {
 
       const { data: sess } = await supabase.auth.getSession();
       const user = sess.session?.user;
+      const isDemo = user?.email === SITE.demoEmail;
 
-      let enrolled = false;
+      let enrolled = isDemo;
       let removed = false;
-      if (user) {
+      if (user && !isDemo) {
         const { data: e } = await supabase
           .from("enrollments")
           .select("status")
@@ -87,7 +89,6 @@ export default function CoursePage() {
       }));
 
       if (user && enrolled) {
-        const isDemo = user.email === SITE.demoEmail;
         const { data: ls } = await supabase
           .from("lessons")
           .select("id, module_id")
@@ -101,23 +102,23 @@ export default function CoursePage() {
         const completed = new Set((pr ?? []).map((p) => p.lesson_id as string));
 
         const unlocked = new Map<string, boolean>();
-        await Promise.all(
-          modules.map(async (m) => {
-            if (isDemo) {
-              unlocked.set(m.id, true);
-              return;
-            }
-            const { data: ok } = await supabase.rpc("is_module_unlocked", {
-              p_module: m.id,
-            });
-            unlocked.set(m.id, ok === true);
-          })
-        );
+        if (!isDemo) {
+          await Promise.all(
+            modules.map(async (m) => {
+              const { data: ok } = await supabase.rpc("is_module_unlocked", {
+                p_module: m.id,
+              });
+              unlocked.set(m.id, ok === true);
+            })
+          );
+        }
 
         let previousLocked = false;
-        rows = rows.map((m) => {
+        rows = rows.map((m, i) => {
           const mine = lessons.filter((l) => l.module_id === m.id);
-          const locked = previousLocked || !unlocked.get(m.id);
+          const locked = isDemo
+            ? i > 0
+            : previousLocked || !unlocked.get(m.id);
           previousLocked = locked;
           return {
             ...m,
@@ -128,7 +129,7 @@ export default function CoursePage() {
         });
       }
 
-      setView({ kind: "ready", course, enrolled, removed, modules: rows });
+      setView({ kind: "ready", course, enrolled, removed, isDemo, modules: rows });
     }
     load();
   }, [id]);
@@ -163,6 +164,16 @@ export default function CoursePage() {
               </div>
             )}
 
+            {view.isDemo && (
+              <p className="mt-4 rounded bg-blue-50 p-3 text-blue-900">
+                You are in the guest preview. Only the first lesson is open.{" "}
+                <Link href="/signup" className="font-semibold underline">
+                  Create an account
+                </Link>{" "}
+                to unlock everything.
+              </p>
+            )}
+
             {view.removed && (
               <p className="mt-4 rounded bg-red-50 p-3 text-red-700">
                 You were removed from this course after using all exam attempts.
@@ -190,7 +201,7 @@ export default function CoursePage() {
                     {m.description && (
                       <p className="text-sm text-gray-600">{m.description}</p>
                     )}
-                    {view.enrolled && (
+                    {view.enrolled && !view.isDemo && (
                       <p className="mt-1 text-sm">
                         {m.done} of {m.total} lessons complete
                       </p>
@@ -200,21 +211,27 @@ export default function CoursePage() {
                   {view.enrolled && !view.removed && (
                     <div className="shrink-0">
                       {m.locked ? (
-                        <div className="text-sm">
-                          🔒 Locked
-                          <br />
-                          <span className="text-gray-500">
-                            Pass the previous module&apos;s exam
-                          </span>
-                        </div>
+                        view.isDemo ? (
+                          <Link href="/signup" className="text-sm font-semibold text-blue-800 underline">
+                            🔒 Create an account to unlock
+                          </Link>
+                        ) : (
+                          <div className="text-sm">
+                            🔒 Locked
+                            <br />
+                            <span className="text-gray-500">
+                              Pass the previous module&apos;s exam
+                            </span>
+                          </div>
+                        )
                       ) : (
                         <Link
                           href={`/courses/${view.course.id}/modules/${m.id}`}
                           className="inline-block rounded bg-blue-800 px-5 py-3 text-center font-semibold text-white"
                         >
-                          {m.total > 0 && m.done >= m.total
+                          {!view.isDemo && m.total > 0 && m.done >= m.total
                             ? "Review"
-                            : m.done > 0
+                            : !view.isDemo && m.done > 0
                               ? "Continue"
                               : "Start learning"}
                         </Link>
@@ -225,7 +242,7 @@ export default function CoursePage() {
               ))}
             </div>
 
-            {view.enrolled && (
+            {view.enrolled && !view.isDemo && (
               <Link
                 href={`/courses/${view.course.id}/datasets`}
                 className="mt-6 inline-block rounded border border-blue-800 px-4 py-2 font-semibold text-blue-800"

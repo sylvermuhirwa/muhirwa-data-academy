@@ -103,10 +103,10 @@ export default function HomeTop() {
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
-            href="/my-learning"
+            href={who.isDemo ? "/signup" : "/my-learning"}
             className="rounded bg-blue-800 px-6 py-3 font-semibold text-white"
           >
-            Continue learning
+            {who.isDemo ? "Create an account" : "Continue learning"}
           </Link>
           <a
             href="#courses"

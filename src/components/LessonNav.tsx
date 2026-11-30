@@ -134,6 +134,29 @@ export default function LessonNav({
 
   if (!info.loggedIn) return null;
 
+  if (info.isDemo) {
+    return (
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t pt-6">
+        <div>
+          {prev && (
+            <Link
+              href={lessonHref(prev.id)}
+              className="inline-block rounded border border-blue-800 px-5 py-3 font-semibold text-blue-800"
+            >
+              ← Previous lesson
+            </Link>
+          )}
+        </div>
+        <Link
+          href={`/signup?next=/courses/${courseId}`}
+          className="ml-auto inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white"
+        >
+          Enroll to continue learning
+        </Link>
+      </div>
+    );
+  }
+
   const greenButton =
     "inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white";
 

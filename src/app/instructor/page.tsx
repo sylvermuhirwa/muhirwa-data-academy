@@ -4,9 +4,37 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 
-type CourseRow = { id: string; title: string };
-type ModuleRow = { id: string; title: string; position: number };
-type LessonRow = { id: string; title: string };
+type Course = {
+  id: string;
+  title: string;
+  description: string | null;
+  price_rwf: number;
+  is_published: boolean;
+};
+type ModuleRow = {
+  id: string;
+  title: string;
+  description: string | null;
+  position: number;
+  is_published: boolean;
+};
+type LessonRow = {
+  id: string;
+  module_id: string | null;
+  title: string;
+  position: number;
+  item_type: string;
+  is_published: boolean;
+};
+type ResourceRow = {
+  id: string;
+  lesson_id: string | null;
+  title: string;
+  kind: string;
+  file_path: string;
+};
+
+const TYPES = ["video", "slides", "reading", "exercise", "quiz", "exam"];
 
 function safeName(name: string) {
   return name.replace(/[^a-zA-Z0-9._-]/g, "_");
@@ -14,77 +42,85 @@ function safeName(name: string) {
 
 export default function InstructorPage() {
   const [status, setStatus] = useState<"loading" | "denied" | "ok">("loading");
-  const [courses, setCourses] = useState<CourseRow[]>([]);
+  const [notice, setNotice] = useState("");
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [courseId, setCourseId] = useState("");
   const [modules, setModules] = useState<ModuleRow[]>([]);
   const [lessons, setLessons] = useState<LessonRow[]>([]);
-  const [courseId, setCourseId] = useState("");
+  const [resources, setResources] = useState<ResourceRow[]>([]);
 
-  // new course
-  const [courseTitle, setCourseTitle] = useState("");
-  const [courseDescription, setCourseDescription] = useState("");
-  const [coursePrice, setCoursePrice] = useState("0");
-  const [coursePublished, setCoursePublished] = useState(true);
-  const [courseMessage, setCourseMessage] = useState("");
+  const [cEdit, setCEdit] = useState("");
+  const [cTitle, setCTitle] = useState("");
+  const [cDesc, setCDesc] = useState("");
+  const [cPrice, setCPrice] = useState("0");
+  const [cPub, setCPub] = useState(true);
 
-  // new module
-  const [moduleTitle, setModuleTitle] = useState("");
-  const [modulePosition, setModulePosition] = useState("1");
-  const [modulePublished, setModulePublished] = useState(true);
-  const [moduleMessage, setModuleMessage] = useState("");
+  const [mEdit, setMEdit] = useState("");
+  const [mTitle, setMTitle] = useState("");
+  const [mDesc, setMDesc] = useState("");
+  const [mPos, setMPos] = useState("1");
+  const [mPub, setMPub] = useState(true);
 
-  // new lesson
-  const [moduleId, setModuleId] = useState("");
-  const [itemType, setItemType] = useState("video");
-  const [lessonTitle, setLessonTitle] = useState("");
-  const [position, setPosition] = useState("1");
-  const [videoUrl, setVideoUrl] = useState("");
-  const [slidesFile, setSlidesFile] = useState<File | null>(null);
-  const [slidesKey, setSlidesKey] = useState(0);
-  const [transcript, setTranscript] = useState("");
-  const [isFree, setIsFree] = useState(false);
-  const [lessonPublished, setLessonPublished] = useState(true);
-  const [lessonMessage, setLessonMessage] = useState("");
-  const [savingLesson, setSavingLesson] = useState(false);
+  const [lEdit, setLEdit] = useState("");
+  const [lModule, setLModule] = useState("");
+  const [lType, setLType] = useState("video");
+  const [lTitle, setLTitle] = useState("");
+  const [lPos, setLPos] = useState("1");
+  const [lVideo, setLVideo] = useState("");
+  const [lTranscript, setLTranscript] = useState("");
+  const [lPub, setLPub] = useState(true);
+  const [lSlidesPath, setLSlidesPath] = useState<string | null>(null);
+  const [lFile, setLFile] = useState<File | null>(null);
+  const [lFileKey, setLFileKey] = useState(0);
+  const [lBusy, setLBusy] = useState(false);
 
-  // new resource
-  const [resourceLessonId, setResourceLessonId] = useState("");
-  const [resourceTitle, setResourceTitle] = useState("");
-  const [resourceKind, setResourceKind] = useState("dataset");
-  const [resourceFile, setResourceFile] = useState<File | null>(null);
-  const [resourceKey, setResourceKey] = useState(0);
-  const [resourceMessage, setResourceMessage] = useState("");
-  const [savingResource, setSavingResource] = useState(false);
+  const [rLesson, setRLesson] = useState("");
+  const [rTitle, setRTitle] = useState("");
+  const [rKind, setRKind] = useState("dataset");
+  const [rFile, setRFile] = useState<File | null>(null);
+  const [rFileKey, setRFileKey] = useState(0);
+  const [rBusy, setRBusy] = useState(false);
 
-  async function loadCourses() {
+  async function loadCourses(keep?: string) {
     const { data } = await supabase
       .from("courses")
-      .select("id, title")
+      .select("id, title, description, price_rwf, is_published")
       .order("created_at");
-    const list = data ?? [];
+    const list = (data ?? []) as Course[];
     setCourses(list);
-    setCourseId((prev) =>
-      list.some((c) => c.id === prev) ? prev : (list[0]?.id ?? "")
-    );
+    setCourseId((prev) => {
+      const want = keep ?? prev;
+      return list.some((c) => c.id === want) ? want : (list[0]?.id ?? "");
+    });
   }
 
   async function loadCourseContent(id: string) {
-    const { data: m } = await supabase
-      .from("modules")
-      .select("id, title, position")
-      .eq("course_id", id)
-      .order("position");
-    const { data: l } = await supabase
-      .from("lessons")
-      .select("id, title")
-      .eq("course_id", id)
-      .order("position");
-    const moduleList = m ?? [];
-    setModules(moduleList);
-    setLessons(l ?? []);
-    setModuleId((prev) =>
-      moduleList.some((x) => x.id === prev) ? prev : (moduleList[0]?.id ?? "")
-    );
-    setResourceLessonId("");
+    if (!id) {
+      setModules([]);
+      setLessons([]);
+      setResources([]);
+      return;
+    }
+    const [m, l, r] = await Promise.all([
+      supabase
+        .from("modules")
+        .select("id, title, description, position, is_published")
+        .eq("course_id", id)
+        .order("position"),
+      supabase
+        .from("lessons")
+        .select("id, module_id, title, position, item_type, is_published")
+        .eq("course_id", id)
+        .order("position"),
+      supabase
+        .from("resources")
+        .select("id, lesson_id, title, kind, file_path")
+        .eq("course_id", id)
+        .order("created_at"),
+    ]);
+    setModules((m.data ?? []) as ModuleRow[]);
+    setLessons((l.data ?? []) as LessonRow[]);
+    setResources((r.data ?? []) as ResourceRow[]);
   }
 
   useEffect(() => {
@@ -108,174 +144,322 @@ export default function InstructorPage() {
       }
     }
     check();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    if (courseId) loadCourseContent(courseId);
+    resetModuleForm();
+    resetLessonForm();
+    setRLesson("");
+    loadCourseContent(courseId);
   }, [courseId]);
 
-  async function addCourse() {
-    setCourseMessage("");
-    if (!courseTitle.trim()) {
-      setCourseMessage("Please enter a course title.");
-      return;
-    }
-    const { error } = await supabase.from("courses").insert({
-      title: courseTitle.trim(),
-      description: courseDescription.trim(),
-      price_rwf: parseInt(coursePrice) || 0,
-      is_published: coursePublished,
-    });
-    if (error) {
-      setCourseMessage("Error: " + error.message);
-    } else {
-      setCourseMessage("Course saved.");
-      setCourseTitle("");
-      setCourseDescription("");
-      setCoursePrice("0");
-      loadCourses();
-    }
+  function resetCourseForm() {
+    setCEdit("");
+    setCTitle("");
+    setCDesc("");
+    setCPrice("0");
+    setCPub(true);
+  }
+  function resetModuleForm() {
+    setMEdit("");
+    setMTitle("");
+    setMDesc("");
+    setMPos("1");
+    setMPub(true);
+  }
+  function resetLessonForm() {
+    setLEdit("");
+    setLTitle("");
+    setLVideo("");
+    setLTranscript("");
+    setLSlidesPath(null);
+    setLFile(null);
+    setLFileKey((k) => k + 1);
+    setLPub(true);
+    setLType("video");
   }
 
-  async function addModule() {
-    setModuleMessage("");
+  async function saveCourse() {
+    setNotice("");
+    if (!cTitle.trim()) {
+      setNotice("Please enter a course title.");
+      return;
+    }
+    const row = {
+      title: cTitle.trim(),
+      description: cDesc.trim(),
+      price_rwf: parseInt(cPrice) || 0,
+      is_published: cPub,
+    };
+    const res = cEdit
+      ? await supabase.from("courses").update(row).eq("id", cEdit)
+      : await supabase.from("courses").insert(row);
+    if (res.error) {
+      setNotice("Error: " + res.error.message);
+      return;
+    }
+    setNotice(cEdit ? "Course updated." : "Course added.");
+    resetCourseForm();
+    await loadCourses();
+  }
+
+  async function deleteCourse(c: Course) {
+    if (
+      !window.confirm(
+        `Delete the course "${c.title}" with ALL its modules, lessons, questions and enrollments? This cannot be undone.`
+      )
+    )
+      return;
+    const { error } = await supabase.from("courses").delete().eq("id", c.id);
+    if (error) {
+      setNotice("Error: " + error.message);
+      return;
+    }
+    setNotice("Course deleted.");
+    await loadCourses();
+  }
+
+  async function saveModule() {
+    setNotice("");
     if (!courseId) {
-      setModuleMessage("Please choose a course first.");
+      setNotice("Choose a course first.");
       return;
     }
-    if (!moduleTitle.trim()) {
-      setModuleMessage("Please enter a module title.");
+    if (!mTitle.trim()) {
+      setNotice("Please enter a module title.");
       return;
     }
-    const { error } = await supabase.from("modules").insert({
+    const row = {
       course_id: courseId,
-      title: moduleTitle.trim(),
-      position: parseInt(modulePosition) || 1,
-      is_published: modulePublished,
-    });
-    if (error) {
-      setModuleMessage("Error: " + error.message);
-    } else {
-      setModuleMessage("Module saved.");
-      setModuleTitle("");
-      setModulePosition(String((parseInt(modulePosition) || 1) + 1));
-      loadCourseContent(courseId);
+      title: mTitle.trim(),
+      description: mDesc.trim() || null,
+      position: parseInt(mPos) || 1,
+      is_published: mPub,
+    };
+    const res = mEdit
+      ? await supabase.from("modules").update(row).eq("id", mEdit)
+      : await supabase.from("modules").insert(row);
+    if (res.error) {
+      setNotice("Error: " + res.error.message);
+      return;
     }
+    setNotice(mEdit ? "Module updated." : "Module added.");
+    const next = (parseInt(mPos) || 1) + 1;
+    resetModuleForm();
+    setMPos(String(next));
+    await loadCourseContent(courseId);
   }
 
-  async function addLesson() {
-    setLessonMessage("");
+  async function removeSlidesFor(ids: string[]) {
+    const { data } = await supabase
+      .from("lesson_content")
+      .select("slides_path")
+      .in("lesson_id", ids);
+    const paths = (data ?? [])
+      .map((r) => r.slides_path as string | null)
+      .filter((p): p is string => !!p);
+    if (paths.length > 0) await supabase.storage.from("slides").remove(paths);
+  }
+
+  async function deleteModule(m: ModuleRow) {
+    if (
+      !window.confirm(
+        `Delete the module "${m.title}" and ALL lessons inside it? This cannot be undone.`
+      )
+    )
+      return;
+    const inside = lessons.filter((l) => l.module_id === m.id).map((l) => l.id);
+    if (inside.length > 0) {
+      await removeSlidesFor(inside);
+      const r = await supabase.from("lessons").delete().in("id", inside);
+      if (r.error) {
+        setNotice("Error: " + r.error.message);
+        return;
+      }
+    }
+    const { error } = await supabase.from("modules").delete().eq("id", m.id);
+    if (error) {
+      setNotice("Error: " + error.message);
+      return;
+    }
+    setNotice("Module deleted.");
+    await loadCourseContent(courseId);
+  }
+
+  async function editLesson(l: LessonRow) {
+    setLEdit(l.id);
+    setLModule(l.module_id ?? "");
+    setLType(l.item_type);
+    setLTitle(l.title);
+    setLPos(String(l.position));
+    setLPub(l.is_published);
+    setLFile(null);
+    setLFileKey((k) => k + 1);
+    const { data } = await supabase
+      .from("lesson_content")
+      .select("video_url, slides_path, transcript")
+      .eq("lesson_id", l.id)
+      .maybeSingle();
+    setLVideo(data?.video_url ?? "");
+    setLTranscript(data?.transcript ?? "");
+    setLSlidesPath(data?.slides_path ?? null);
+    document.getElementById("lesson-form")?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  async function saveLesson() {
+    setNotice("");
     if (!courseId) {
-      setLessonMessage("Please choose a course first.");
+      setNotice("Choose a course first.");
       return;
     }
-    if (!lessonTitle.trim()) {
-      setLessonMessage("Please enter a lesson title.");
+    if (!lTitle.trim()) {
+      setNotice("Please enter a lesson title.");
       return;
     }
-    if (slidesFile) {
-      if (slidesFile.type !== "application/pdf") {
-        setLessonMessage("Slides must be a PDF file.");
+    if (lFile) {
+      if (lFile.type !== "application/pdf") {
+        setNotice("Slides must be a PDF file.");
         return;
       }
-      if (slidesFile.size > 20 * 1024 * 1024) {
-        setLessonMessage("The PDF is larger than 20 MB.");
+      if (lFile.size > 20 * 1024 * 1024) {
+        setNotice("The PDF is larger than 20 MB.");
         return;
       }
     }
 
-    setSavingLesson(true);
-    let slidesPath: string | null = null;
-
-    if (slidesFile) {
+    setLBusy(true);
+    let slidesPath = lSlidesPath;
+    if (lFile) {
       const path = `${courseId}/${Date.now()}.pdf`;
-      const { error: uploadError } = await supabase.storage
+      const up = await supabase.storage
         .from("slides")
-        .upload(path, slidesFile, { contentType: "application/pdf" });
-      if (uploadError) {
-        setSavingLesson(false);
-        setLessonMessage("Upload error: " + uploadError.message);
+        .upload(path, lFile, { contentType: "application/pdf" });
+      if (up.error) {
+        setLBusy(false);
+        setNotice("Upload error: " + up.error.message);
         return;
       }
+      if (lSlidesPath) await supabase.storage.from("slides").remove([lSlidesPath]);
       slidesPath = path;
     }
 
-    const { error } = await supabase.from("lessons").insert({
+    const row = {
       course_id: courseId,
-      module_id: moduleId || null,
-      item_type: itemType,
-      title: lessonTitle.trim(),
-      position: parseInt(position) || 1,
-      video_url: videoUrl.trim() || null,
-      slides_path: slidesPath,
-      transcript: transcript.trim() || null,
-      is_free: isFree,
-      is_published: lessonPublished,
-    });
-    setSavingLesson(false);
+      module_id: lModule || null,
+      item_type: lType,
+      title: lTitle.trim(),
+      position: parseInt(lPos) || 1,
+      is_published: lPub,
+    };
 
-    if (error) {
-      setLessonMessage("Error: " + error.message);
+    let lessonId = lEdit;
+    if (lEdit) {
+      const r = await supabase.from("lessons").update(row).eq("id", lEdit);
+      if (r.error) {
+        setLBusy(false);
+        setNotice("Error: " + r.error.message);
+        return;
+      }
     } else {
-      setLessonMessage("Lesson saved.");
-      setLessonTitle("");
-      setVideoUrl("");
-      setTranscript("");
-      setSlidesFile(null);
-      setSlidesKey(slidesKey + 1);
-      setPosition(String((parseInt(position) || 1) + 1));
-      loadCourseContent(courseId);
+      const r = await supabase.from("lessons").insert(row).select("id").single();
+      if (r.error || !r.data) {
+        setLBusy(false);
+        setNotice("Error: " + (r.error?.message ?? "could not save"));
+        return;
+      }
+      lessonId = r.data.id as string;
     }
+
+    const c = await supabase.from("lesson_content").upsert({
+      lesson_id: lessonId,
+      video_url: lVideo.trim() || null,
+      slides_path: slidesPath,
+      transcript: lTranscript.trim() || null,
+    });
+    setLBusy(false);
+    if (c.error) {
+      setNotice("Error saving content: " + c.error.message);
+      return;
+    }
+    setNotice(lEdit ? "Lesson updated." : "Lesson added.");
+    const next = (parseInt(lPos) || 1) + 1;
+    resetLessonForm();
+    setLPos(String(next));
+    await loadCourseContent(courseId);
   }
 
-  async function addResource() {
-    setResourceMessage("");
+  async function deleteLesson(l: LessonRow) {
+    if (
+      !window.confirm(
+        `Delete the lesson "${l.title}" with its questions and progress? This cannot be undone.`
+      )
+    )
+      return;
+    await removeSlidesFor([l.id]);
+    const { error } = await supabase.from("lessons").delete().eq("id", l.id);
+    if (error) {
+      setNotice("Error: " + error.message);
+      return;
+    }
+    setNotice("Lesson deleted.");
+    await loadCourseContent(courseId);
+  }
+
+  async function saveResource() {
+    setNotice("");
     if (!courseId) {
-      setResourceMessage("Please choose a course first.");
+      setNotice("Choose a course first.");
       return;
     }
-    if (!resourceTitle.trim()) {
-      setResourceMessage("Please enter a title.");
+    if (!rTitle.trim()) {
+      setNotice("Please enter a title for the file.");
       return;
     }
-    if (!resourceFile) {
-      setResourceMessage("Please choose a file.");
+    if (!rFile) {
+      setNotice("Please choose a file.");
       return;
     }
-    if (resourceFile.size > 50 * 1024 * 1024) {
-      setResourceMessage("The file is larger than 50 MB.");
+    if (rFile.size > 50 * 1024 * 1024) {
+      setNotice("The file is larger than 50 MB.");
       return;
     }
-
-    setSavingResource(true);
-    const path = `${courseId}/${Date.now()}-${safeName(resourceFile.name)}`;
-    const { error: uploadError } = await supabase.storage
-      .from("resources")
-      .upload(path, resourceFile);
-    if (uploadError) {
-      setSavingResource(false);
-      setResourceMessage("Upload error: " + uploadError.message);
+    setRBusy(true);
+    const path = `${courseId}/${Date.now()}-${safeName(rFile.name)}`;
+    const up = await supabase.storage.from("resources").upload(path, rFile);
+    if (up.error) {
+      setRBusy(false);
+      setNotice("Upload error: " + up.error.message);
       return;
     }
-
     const { error } = await supabase.from("resources").insert({
       course_id: courseId,
-      lesson_id: resourceLessonId || null,
-      title: resourceTitle.trim(),
-      kind: resourceKind,
+      lesson_id: rLesson || null,
+      title: rTitle.trim(),
+      kind: rKind,
       file_path: path,
     });
-    setSavingResource(false);
-
+    setRBusy(false);
     if (error) {
-      setResourceMessage("Error: " + error.message);
-    } else {
-      setResourceMessage("File saved.");
-      setResourceTitle("");
-      setResourceFile(null);
-      setResourceKey(resourceKey + 1);
+      setNotice("Error: " + error.message);
+      return;
     }
+    setNotice("File uploaded.");
+    setRTitle("");
+    setRFile(null);
+    setRFileKey((k) => k + 1);
+    await loadCourseContent(courseId);
+  }
+
+  async function deleteResource(r: ResourceRow) {
+    if (!window.confirm(`Delete the file "${r.title}"?`)) return;
+    await supabase.storage.from("resources").remove([r.file_path]);
+    const { error } = await supabase.from("resources").delete().eq("id", r.id);
+    if (error) {
+      setNotice("Error: " + error.message);
+      return;
+    }
+    setNotice("File deleted.");
+    await loadCourseContent(courseId);
   }
 
   if (status === "loading") {
@@ -299,10 +483,30 @@ export default function InstructorPage() {
     );
   }
 
-  const box = "mt-3 space-y-4 rounded-lg border bg-white p-6";
   const input = "mt-1 w-full rounded border p-2";
-  const button =
-    "rounded bg-blue-800 px-5 py-3 font-semibold text-white disabled:opacity-50";
+  const primary =
+    "rounded bg-blue-800 px-4 py-2 font-semibold text-white disabled:opacity-50";
+  const ghost =
+    "rounded border border-blue-800 px-3 py-1 text-sm font-semibold text-blue-800";
+  const danger =
+    "rounded border border-red-600 px-3 py-1 text-sm font-semibold text-red-700";
+  const box = "mt-3 space-y-3 rounded-lg border bg-white p-5";
+  const row = "flex flex-wrap items-center justify-between gap-2 rounded border bg-white p-3";
+
+  const groups = [
+    ...modules.map((m) => ({
+      key: m.id,
+      title: `${m.position}. ${m.title}`,
+      items: lessons.filter((l) => l.module_id === m.id),
+    })),
+    {
+      key: "none",
+      title: "No module",
+      items: lessons.filter(
+        (l) => !l.module_id || !modules.some((m) => m.id === l.module_id)
+      ),
+    },
+  ];
 
   return (
     <main className="min-h-screen bg-slate-50 p-6 text-gray-900">
@@ -311,62 +515,73 @@ export default function InstructorPage() {
           ← Home
         </Link>
         <h1 className="mt-4 text-3xl font-bold">Instructor Dashboard</h1>
-        <Link
-          href="/instructor/quiz"
-          className="mt-3 inline-block rounded border border-blue-800 px-4 py-2 font-semibold text-blue-800"
-        >
-          Add quiz questions
-        </Link>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link href="/instructor/quiz" className={ghost}>
+            Quiz and exam questions
+          </Link>
+          <Link href="/instructor/learners" className={ghost}>
+            Learners
+          </Link>
+        </div>
+        {notice && (
+          <p className="mt-4 rounded bg-blue-50 p-3 text-blue-900">{notice}</p>
+        )}
 
-        <h2 className="mt-8 text-xl font-semibold">1. Add a course</h2>
+        <h2 className="mt-8 text-xl font-semibold">1. Courses</h2>
+        <div className="mt-3 space-y-2">
+          {courses.map((c) => (
+            <div key={c.id} className={row}>
+              <span>
+                <span className="font-semibold">{c.title}</span>{" "}
+                <span className="text-sm text-gray-500">
+                  {c.price_rwf === 0 ? "Free" : `${c.price_rwf} RWF`}
+                  {c.is_published ? "" : " · Draft"}
+                </span>
+              </span>
+              <span className="flex gap-2">
+                <button type="button" className={ghost} onClick={() => editCourse(c)}>
+                  Edit
+                </button>
+                <button type="button" className={danger} onClick={() => deleteCourse(c)}>
+                  Delete
+                </button>
+              </span>
+            </div>
+          ))}
+        </div>
         <div className={box}>
+          <h3 className="font-semibold">{cEdit ? "Edit course" : "Add a course"}</h3>
           <div>
             <label className="block font-semibold">Course title</label>
-            <input
-              value={courseTitle}
-              onChange={(e) => setCourseTitle(e.target.value)}
-              className={input}
-              placeholder="Data Analytics"
-            />
+            <input className={input} value={cTitle} onChange={(e) => setCTitle(e.target.value)} />
           </div>
           <div>
             <label className="block font-semibold">Description</label>
-            <textarea
-              value={courseDescription}
-              onChange={(e) => setCourseDescription(e.target.value)}
-              className={input + " h-24"}
-            />
+            <textarea className={input + " h-20"} value={cDesc} onChange={(e) => setCDesc(e.target.value)} />
           </div>
           <div>
             <label className="block font-semibold">Price in RWF (0 = free)</label>
-            <input
-              type="number"
-              value={coursePrice}
-              onChange={(e) => setCoursePrice(e.target.value)}
-              className={input}
-            />
+            <input type="number" className={input} value={cPrice} onChange={(e) => setCPrice(e.target.value)} />
           </div>
           <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={coursePublished}
-              onChange={(e) => setCoursePublished(e.target.checked)}
-            />
+            <input type="checkbox" checked={cPub} onChange={(e) => setCPub(e.target.checked)} />
             Published (visible to learners)
           </label>
-          {courseMessage && <p className="text-blue-900">{courseMessage}</p>}
-          <button type="button" onClick={addCourse} className={button}>
-            Save course
-          </button>
+          <div className="flex gap-2">
+            <button type="button" className={primary} onClick={saveCourse}>
+              {cEdit ? "Update course" : "Save course"}
+            </button>
+            {cEdit && (
+              <button type="button" className={ghost} onClick={resetCourseForm}>
+                Cancel
+              </button>
+            )}
+          </div>
         </div>
 
         <h2 className="mt-10 text-xl font-semibold">Working on course</h2>
         <div className={box}>
-          <select
-            value={courseId}
-            onChange={(e) => setCourseId(e.target.value)}
-            className={input}
-          >
+          <select className={input} value={courseId} onChange={(e) => setCourseId(e.target.value)}>
             {courses.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.title}
@@ -374,53 +589,108 @@ export default function InstructorPage() {
             ))}
           </select>
           <p className="text-sm text-gray-500">
-            The modules, lessons and files below are added to this course.
+            Modules, lessons and files below belong to this course.
           </p>
         </div>
 
-        <h2 className="mt-10 text-xl font-semibold">2. Add a module</h2>
+        <h2 className="mt-10 text-xl font-semibold">2. Modules</h2>
+        <div className="mt-3 space-y-2">
+          {modules.map((m) => (
+            <div key={m.id} className={row}>
+              <span>
+                <span className="font-semibold">
+                  {m.position}. {m.title}
+                </span>
+                {m.is_published ? "" : " · Draft"}
+              </span>
+              <span className="flex gap-2">
+                <button
+                  type="button"
+                  className={ghost}
+                  onClick={() => {
+                    setMEdit(m.id);
+                    setMTitle(m.title);
+                    setMDesc(m.description ?? "");
+                    setMPos(String(m.position));
+                    setMPub(m.is_published);
+                  }}
+                >
+                  Edit
+                </button>
+                <button type="button" className={danger} onClick={() => deleteModule(m)}>
+                  Delete
+                </button>
+              </span>
+            </div>
+          ))}
+        </div>
         <div className={box}>
+          <h3 className="font-semibold">{mEdit ? "Edit module" : "Add a module"}</h3>
           <div>
             <label className="block font-semibold">Module title</label>
-            <input
-              value={moduleTitle}
-              onChange={(e) => setModuleTitle(e.target.value)}
-              className={input}
-              placeholder="Introduction to Data"
-            />
+            <input className={input} value={mTitle} onChange={(e) => setMTitle(e.target.value)} />
+          </div>
+          <div>
+            <label className="block font-semibold">Description (shown on the course card)</label>
+            <textarea className={input + " h-20"} value={mDesc} onChange={(e) => setMDesc(e.target.value)} />
           </div>
           <div>
             <label className="block font-semibold">Order number</label>
-            <input
-              type="number"
-              value={modulePosition}
-              onChange={(e) => setModulePosition(e.target.value)}
-              className={input}
-            />
+            <input type="number" className={input} value={mPos} onChange={(e) => setMPos(e.target.value)} />
           </div>
           <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={modulePublished}
-              onChange={(e) => setModulePublished(e.target.checked)}
-            />
-            Published (visible to learners)
+            <input type="checkbox" checked={mPub} onChange={(e) => setMPub(e.target.checked)} />
+            Published
           </label>
-          {moduleMessage && <p className="text-blue-900">{moduleMessage}</p>}
-          <button type="button" onClick={addModule} className={button}>
-            Save module
-          </button>
+          <div className="flex gap-2">
+            <button type="button" className={primary} onClick={saveModule}>
+              {mEdit ? "Update module" : "Save module"}
+            </button>
+            {mEdit && (
+              <button type="button" className={ghost} onClick={resetModuleForm}>
+                Cancel
+              </button>
+            )}
+          </div>
         </div>
 
-        <h2 className="mt-10 text-xl font-semibold">3. Add a lesson or item</h2>
-        <div className={box}>
+        <h2 className="mt-10 text-xl font-semibold">3. Lessons and exams</h2>
+        <div className="mt-3 space-y-4">
+          {groups.map((g) =>
+            g.items.length === 0 ? null : (
+              <div key={g.key}>
+                <p className="font-semibold text-gray-700">{g.title}</p>
+                <div className="mt-2 space-y-2">
+                  {g.items.map((l) => (
+                    <div key={l.id} className={row}>
+                      <span>
+                        {l.position}. {l.title}{" "}
+                        <span className="rounded bg-gray-100 px-2 py-1 text-xs text-gray-700">
+                          {l.item_type}
+                        </span>
+                        {l.is_published ? "" : " · Draft"}
+                      </span>
+                      <span className="flex gap-2">
+                        <button type="button" className={ghost} onClick={() => editLesson(l)}>
+                          Edit
+                        </button>
+                        <button type="button" className={danger} onClick={() => deleteLesson(l)}>
+                          Delete
+                        </button>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )
+          )}
+          {lessons.length === 0 && <p className="text-gray-500">No lessons yet.</p>}
+        </div>
+        <div id="lesson-form" className={box}>
+          <h3 className="font-semibold">{lEdit ? "Edit lesson" : "Add a lesson or exam"}</h3>
           <div>
             <label className="block font-semibold">Module</label>
-            <select
-              value={moduleId}
-              onChange={(e) => setModuleId(e.target.value)}
-              className={input}
-            >
+            <select className={input} value={lModule} onChange={(e) => setLModule(e.target.value)}>
               <option value="">No module</option>
               {modules.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -430,104 +700,85 @@ export default function InstructorPage() {
             </select>
           </div>
           <div>
-            <label className="block font-semibold">Type</label>
-            <select
-              value={itemType}
-              onChange={(e) => setItemType(e.target.value)}
-              className={input}
-            >
-              <option value="video">Video</option>
-              <option value="slides">Slides</option>
-              <option value="reading">Reading</option>
-              <option value="exercise">Exercise</option>
-              <option value="quiz">Quiz</option>
+            <label className="block font-semibold">Type (use exam for the final exam)</label>
+            <select className={input} value={lType} onChange={(e) => setLType(e.target.value)}>
+              {TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
             </select>
           </div>
           <div>
             <label className="block font-semibold">Title</label>
-            <input
-              value={lessonTitle}
-              onChange={(e) => setLessonTitle(e.target.value)}
-              className={input}
-              placeholder="1.1 What is data?"
-            />
+            <input className={input} value={lTitle} onChange={(e) => setLTitle(e.target.value)} />
           </div>
           <div>
             <label className="block font-semibold">Order number</label>
-            <input
-              type="number"
-              value={position}
-              onChange={(e) => setPosition(e.target.value)}
-              className={input}
-            />
+            <input type="number" className={input} value={lPos} onChange={(e) => setLPos(e.target.value)} />
           </div>
           <div>
             <label className="block font-semibold">YouTube video link</label>
-            <input
-              value={videoUrl}
-              onChange={(e) => setVideoUrl(e.target.value)}
-              className={input}
-              placeholder="https://www.youtube.com/watch?v=..."
-            />
+            <input className={input} value={lVideo} onChange={(e) => setLVideo(e.target.value)} placeholder="https://www.youtube.com/watch?v=..." />
           </div>
           <div>
             <label className="block font-semibold">Slides (PDF, up to 20 MB)</label>
+            {lSlidesPath && (
+              <p className="text-sm text-gray-500">A PDF is already attached. Choose a file to replace it.</p>
+            )}
             <input
-              key={slidesKey}
+              key={lFileKey}
               type="file"
               accept=".pdf,application/pdf"
-              onChange={(e) => setSlidesFile(e.target.files?.[0] ?? null)}
               className="mt-1 w-full"
+              onChange={(e) => setLFile(e.target.files?.[0] ?? null)}
             />
           </div>
           <div>
-            <label className="block font-semibold">
-              Transcript, notes or instructions (also used by the AI Tutor)
-            </label>
-            <textarea
-              value={transcript}
-              onChange={(e) => setTranscript(e.target.value)}
-              className={input + " h-40"}
-            />
+            <label className="block font-semibold">Transcript, notes or instructions (also used by the AI Tutor)</label>
+            <textarea className={input + " h-40"} value={lTranscript} onChange={(e) => setLTranscript(e.target.value)} />
           </div>
           <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={isFree}
-              onChange={(e) => setIsFree(e.target.checked)}
-            />
-            Free preview
+            <input type="checkbox" checked={lPub} onChange={(e) => setLPub(e.target.checked)} />
+            Published
           </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={lessonPublished}
-              onChange={(e) => setLessonPublished(e.target.checked)}
-            />
-            Published (visible to learners)
-          </label>
-          {lessonMessage && <p className="text-blue-900">{lessonMessage}</p>}
-          <button
-            type="button"
-            onClick={addLesson}
-            disabled={savingLesson}
-            className={button}
-          >
-            {savingLesson ? "Saving..." : "Save lesson"}
-          </button>
+          <div className="flex gap-2">
+            <button type="button" className={primary} onClick={saveLesson} disabled={lBusy}>
+              {lBusy ? "Saving..." : lEdit ? "Update lesson" : "Save lesson"}
+            </button>
+            {lEdit && (
+              <button type="button" className={ghost} onClick={resetLessonForm}>
+                Cancel
+              </button>
+            )}
+          </div>
         </div>
 
-        <h2 className="mt-10 text-xl font-semibold">
-          4. Upload a dataset, notebook or PDF
-        </h2>
+        <h2 className="mt-10 text-xl font-semibold">4. Datasets, notebooks and files</h2>
+        <div className="mt-3 space-y-2">
+          {resources.map((r) => (
+            <div key={r.id} className={row}>
+              <span>
+                <span className="font-semibold">{r.title}</span>{" "}
+                <span className="text-sm text-gray-500">
+                  {r.kind} ·{" "}
+                  {r.lesson_id
+                    ? (lessons.find((l) => l.id === r.lesson_id)?.title ?? "a lesson")
+                    : "whole course"}
+                </span>
+              </span>
+              <button type="button" className={danger} onClick={() => deleteResource(r)}>
+                Delete
+              </button>
+            </div>
+          ))}
+          {resources.length === 0 && <p className="text-gray-500">No files yet.</p>}
+        </div>
         <div className={box}>
+          <h3 className="font-semibold">Upload a file</h3>
           <div>
             <label className="block font-semibold">Attach to</label>
-            <select
-              value={resourceLessonId}
-              onChange={(e) => setResourceLessonId(e.target.value)}
-              className={input}
-            >
+            <select className={input} value={rLesson} onChange={(e) => setRLesson(e.target.value)}>
               <option value="">Whole course (Datasets page)</option>
               {lessons.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -538,20 +789,11 @@ export default function InstructorPage() {
           </div>
           <div>
             <label className="block font-semibold">Title shown to learners</label>
-            <input
-              value={resourceTitle}
-              onChange={(e) => setResourceTitle(e.target.value)}
-              className={input}
-              placeholder="Rwanda mobile money transactions (CSV)"
-            />
+            <input className={input} value={rTitle} onChange={(e) => setRTitle(e.target.value)} />
           </div>
           <div>
             <label className="block font-semibold">Kind</label>
-            <select
-              value={resourceKind}
-              onChange={(e) => setResourceKind(e.target.value)}
-              className={input}
-            >
+            <select className={input} value={rKind} onChange={(e) => setRKind(e.target.value)}>
               <option value="dataset">Dataset</option>
               <option value="notebook">Notebook</option>
               <option value="pdf">PDF</option>
@@ -561,23 +803,25 @@ export default function InstructorPage() {
           <div>
             <label className="block font-semibold">File (up to 50 MB)</label>
             <input
-              key={resourceKey}
+              key={rFileKey}
               type="file"
-              onChange={(e) => setResourceFile(e.target.files?.[0] ?? null)}
               className="mt-1 w-full"
+              onChange={(e) => setRFile(e.target.files?.[0] ?? null)}
             />
           </div>
-          {resourceMessage && <p className="text-blue-900">{resourceMessage}</p>}
-          <button
-            type="button"
-            onClick={addResource}
-            disabled={savingResource}
-            className={button}
-          >
-            {savingResource ? "Uploading..." : "Upload file"}
+          <button type="button" className={primary} onClick={saveResource} disabled={rBusy}>
+            {rBusy ? "Uploading..." : "Upload file"}
           </button>
         </div>
       </div>
     </main>
   );
+
+  function editCourse(c: Course) {
+    setCEdit(c.id);
+    setCTitle(c.title);
+    setCDesc(c.description ?? "");
+    setCPrice(String(c.price_rwf));
+    setCPub(c.is_published);
+  }
 }

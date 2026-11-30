@@ -21,7 +21,7 @@ export default function DemoButton() {
     if (error) {
       setMessage("The guest preview is not available right now. Please try again later.");
     } else {
-      router.push("/my-learning");
+      window.location.assign("/?guest=1#courses");
     }
   }
 

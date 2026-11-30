@@ -2,18 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { SITE } from "@/lib/site";
 
 export default function EnrollButton({
   courseId,
   priceRwf,
+  locked = false,
 }: {
   courseId: string;
   priceRwf: number;
+  locked?: boolean;
 }) {
-  const router = useRouter();
   const [state, setState] = useState<"loading" | "guest" | "ready">("loading");
   const [userId, setUserId] = useState("");
   const [isDemo, setIsDemo] = useState(false);
@@ -30,14 +30,17 @@ export default function EnrollButton({
         return;
       }
       setUserId(user.id);
-      setIsDemo(user.email === SITE.demoEmail);
-      const { data: row } = await supabase
-        .from("enrollments")
-        .select("status")
-        .eq("user_id", user.id)
-        .eq("course_id", courseId)
-        .maybeSingle();
-      if (row) setStatus(row.status === "removed" ? "removed" : "active");
+      const demo = user.email === SITE.demoEmail;
+      setIsDemo(demo);
+      if (!demo) {
+        const { data: row } = await supabase
+          .from("enrollments")
+          .select("status")
+          .eq("user_id", user.id)
+          .eq("course_id", courseId)
+          .maybeSingle();
+        if (row) setStatus(row.status === "removed" ? "removed" : "active");
+      }
       setState("ready");
     }
     load();
@@ -45,10 +48,6 @@ export default function EnrollButton({
 
   async function enroll() {
     setMessage("");
-    if (isDemo) {
-      setMessage("Demo mode: enrolling is switched off. Sign up to join a course.");
-      return;
-    }
     setBusy(true);
     const { error } = await supabase
       .from("enrollments")
@@ -56,30 +55,39 @@ export default function EnrollButton({
     setBusy(false);
     if (error) {
       setMessage("Could not enroll: " + error.message);
-    } else {
-      window.location.assign(`/courses/${courseId}`);
+      return;
     }
+    window.location.assign(`/courses/${courseId}`);
   }
+
+  const blue =
+    "inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white";
 
   if (state === "loading") return <div className="h-12" />;
 
   if (state === "guest") {
     return (
-      <Link
-        href={`/login?next=/courses/${courseId}`}
-        className="inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white"
-      >
+      <Link href={`/login?next=/courses/${courseId}`} className={blue}>
         Enroll
+      </Link>
+    );
+  }
+
+  if (isDemo) {
+    return locked ? (
+      <Link href="/signup" className={blue}>
+        Create account to unlock
+      </Link>
+    ) : (
+      <Link href={`/courses/${courseId}`} className={blue}>
+        Open course
       </Link>
     );
   }
 
   if (status === "active") {
     return (
-      <Link
-        href={`/courses/${courseId}`}
-        className="inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white"
-      >
+      <Link href={`/courses/${courseId}`} className={blue}>
         Open course
       </Link>
     );
@@ -104,7 +112,7 @@ export default function EnrollButton({
         type="button"
         onClick={enroll}
         disabled={busy}
-        className="rounded bg-blue-800 px-5 py-3 font-semibold text-white disabled:opacity-50"
+        className={blue + " disabled:opacity-50"}
       >
         {busy ? "Enrolling..." : "Enroll"}
       </button>
