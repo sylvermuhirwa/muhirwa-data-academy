@@ -63,7 +63,7 @@ export default function AuthBar() {
     window.location.assign("/");
   }
 
-  const initial = (name || email || "?").charAt(0).toUpperCase();
+  const initial = (email === SITE.demoEmail ? "Guest" : name || email || "?").charAt(0).toUpperCase();
   const isDemo = email === SITE.demoEmail;
 
   return (
@@ -88,16 +88,16 @@ export default function AuthBar() {
           {open && (
             <div className="absolute right-0 z-20 mt-2 w-64 rounded-lg border bg-white p-3 shadow-lg">
               <p className="truncate font-semibold">
-                {isDemo ? "Demo learner" : name || "My account"}
+                {isDemo ? "Guest preview" : name || "My account"}
               </p>
-              <p className="truncate text-sm text-gray-600">{email}</p>
+              <p className="truncate text-sm text-gray-600">{isDemo ? "Sample account. Nothing is saved." : email}</p>
               <div className="mt-3 space-y-1 border-t pt-3 text-sm">
                 <Link
-                  href="/my-learning"
+                  href={isDemo ? "/?guest=1#courses" : "/my-learning"}
                   onClick={() => setOpen(false)}
                   className="block rounded px-2 py-2 hover:bg-slate-50"
                 >
-                  My Learning
+                  {isDemo ? "Courses" : "My Learning"}
                 </Link>
                 {isInstructor && (
                   <Link

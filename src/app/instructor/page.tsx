@@ -327,6 +327,10 @@ export default function InstructorPage() {
       }
     }
 
+    if (lessons.some((x) => x.id !== lEdit && (x.module_id ?? "") === lModule && x.position === (parseInt(lPos) || 1))) {
+      setNotice("Another lesson in this module already uses that order number. Please choose a different number.");
+      return;
+    }
     setLBusy(true);
     let slidesPath = lSlidesPath;
     if (lFile) {

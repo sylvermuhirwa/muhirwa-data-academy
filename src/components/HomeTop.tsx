@@ -71,11 +71,11 @@ export default function HomeTop() {
           .select("full_name")
           .eq("user_id", user.id)
           .maybeSingle();
-        name = (p?.full_name ?? "").trim().split(" ")[0];
+        name = (p?.full_name ?? "").trim().split(/\s+/)[0]; name = name.charAt(0).toUpperCase() + name.slice(1);
       }
       setWho({
         state: "user",
-        name: name || (user.email ?? "").split("@")[0],
+        name,
         isDemo,
       });
     }
@@ -94,11 +94,11 @@ export default function HomeTop() {
     return (
       <section className="py-10 text-center sm:py-14">
         <h1 className="text-3xl font-bold sm:text-4xl">
-          {who.isDemo ? "Welcome to the demo" : `Welcome back, ${who.name}`}
+          {who.isDemo ? "Welcome, Guest" : who.name ? `Welcome back, ${who.name}` : "Welcome back"}
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-lg text-gray-600">
           {who.isDemo
-            ? "You are exploring a demo learner account. Progress and exam results are not saved."
+            ? "You are previewing the platform as a guest. Only the first lesson is open, and nothing you do is saved."
             : "Pick up where you left off."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
