@@ -75,7 +75,8 @@ export default function AuthBar() {
       {!ready ? (
         <div className="h-10" />
       ) : email ? (
-        <div className="relative" ref={box}>
+        <div className="relative flex items-center gap-4" ref={box}>
+          <Link href="/contact" className="text-sm text-blue-800 underline">Help</Link>
           <button
             type="button"
             onClick={() => setOpen(!open)}
@@ -120,7 +121,8 @@ export default function AuthBar() {
           )}
         </div>
       ) : (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
+          <Link href="/contact" className="text-sm text-blue-800 underline">Help</Link>
           <Link
             href="/login"
             className="rounded border border-blue-800 px-4 py-2 text-sm font-semibold text-blue-800"

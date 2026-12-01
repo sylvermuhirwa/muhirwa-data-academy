@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SITE } from "@/lib/site";
 
 export default function Footer() {
@@ -5,6 +6,10 @@ export default function Footer() {
     <footer className="mt-16 border-t border-slate-200 py-6 text-center text-sm text-gray-600">
       <p>
         {SITE.name} · Built by {SITE.creator} ·{" "}
+        <Link href="/contact" className="text-blue-800 underline">
+          Help and feedback
+        </Link>{" "}
+        ·{" "}
         <a
           href={SITE.github}
           target="_blank"

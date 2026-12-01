@@ -523,6 +523,9 @@ export default function InstructorPage() {
           <Link href="/instructor/quiz" className={ghost}>
             Quiz and exam questions
           </Link>
+          <Link href="/instructor/feedback" className={ghost}>
+            Messages
+          </Link>
           <Link href="/instructor/learners" className={ghost}>
             Learners
           </Link>
