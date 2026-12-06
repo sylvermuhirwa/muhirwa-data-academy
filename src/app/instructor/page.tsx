@@ -526,6 +526,9 @@ export default function InstructorPage() {
           <Link href="/instructor/feedback" className={ghost}>
             Messages
           </Link>
+          <Link href="/instructor/feedback" className={ghost}>
+            Messages
+          </Link>
           <Link href="/instructor/learners" className={ghost}>
             Learners
           </Link>

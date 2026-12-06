@@ -334,7 +334,7 @@ export default function SignupPage() {
             <span>
               I agree that my name, email, birth year, country and city are used
               to run my account and to understand who our learners are. They are
-              not shared with advertisers.
+              not shared with advertisers. Read our <Link href="/privacy" className="text-blue-800 underline">Privacy page</Link>.
             </span>
           </label>
 

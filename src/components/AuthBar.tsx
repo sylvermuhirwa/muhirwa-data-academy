@@ -8,6 +8,7 @@ import { SITE } from "@/lib/site";
 export default function AuthBar() {
   const [email, setEmail] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [photo, setPhoto] = useState<string | null>(null);
   const [isInstructor, setIsInstructor] = useState(false);
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
@@ -28,15 +29,20 @@ export default function AuthBar() {
             .maybeSingle(),
           supabase
             .from("profiles")
-            .select("full_name")
+            .select("full_name, avatar_path")
             .eq("user_id", user.id)
             .maybeSingle(),
         ]);
         setIsInstructor(roleRes.data?.role === "instructor");
-        setName((profileRes.data?.full_name ?? "").trim());
+        setName(((profileRes.data?.full_name as string | null) ?? "").trim());
+        const p = profileRes.data?.avatar_path as string | null | undefined;
+        setPhoto(
+          p ? supabase.storage.from("avatars").getPublicUrl(p).data.publicUrl : null
+        );
       } else {
         setIsInstructor(false);
         setName("");
+        setPhoto(null);
       }
       setReady(true);
     }
@@ -45,7 +51,11 @@ export default function AuthBar() {
     const { data: sub } = supabase.auth.onAuthStateChange(() => {
       setTimeout(load, 0);
     });
-    return () => sub.subscription.unsubscribe();
+    window.addEventListener("profile-updated", load);
+    return () => {
+      sub.subscription.unsubscribe();
+      window.removeEventListener("profile-updated", load);
+    };
   }, []);
 
   useEffect(() => {
@@ -63,8 +73,9 @@ export default function AuthBar() {
     window.location.assign("/");
   }
 
-  const initial = (email === SITE.demoEmail ? "Guest" : name || email || "?").charAt(0).toUpperCase();
   const isDemo = email === SITE.demoEmail;
+  const initial = (isDemo ? "G" : name || email || "?").charAt(0).toUpperCase();
+  const item = "block rounded px-2 py-2 hover:bg-slate-50";
 
   return (
     <div className="flex items-center justify-between gap-3 py-2">
@@ -76,35 +87,53 @@ export default function AuthBar() {
         <div className="h-10" />
       ) : email ? (
         <div className="relative flex items-center gap-4" ref={box}>
-          <Link href="/contact" className="text-sm text-blue-800 underline">Help</Link>
+          <Link href="/contact" className="text-sm text-blue-800 underline">
+            Help
+          </Link>
           <button
             type="button"
             onClick={() => setOpen(!open)}
             aria-label="Open account menu"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-800 font-semibold text-white"
+            className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-blue-800 font-semibold text-white"
           >
-            {initial}
+            {photo && !isDemo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={photo} alt="" className="h-full w-full object-cover" />
+            ) : (
+              initial
+            )}
           </button>
 
           {open && (
-            <div className="absolute right-0 z-20 mt-2 w-64 rounded-lg border bg-white p-3 shadow-lg">
+            <div className="absolute right-0 top-12 z-20 w-64 rounded-lg border bg-white p-3 shadow-lg">
               <p className="truncate font-semibold">
                 {isDemo ? "Guest preview" : name || "My account"}
               </p>
-              <p className="truncate text-sm text-gray-600">{isDemo ? "Sample account. Nothing is saved." : email}</p>
+              <p className="truncate text-sm text-gray-600">
+                {isDemo ? "Sample account. Nothing is saved." : email}
+              </p>
               <div className="mt-3 space-y-1 border-t pt-3 text-sm">
                 <Link
                   href={isDemo ? "/?guest=1#courses" : "/my-learning"}
                   onClick={() => setOpen(false)}
-                  className="block rounded px-2 py-2 hover:bg-slate-50"
+                  className={item}
                 >
                   {isDemo ? "Courses" : "My Learning"}
                 </Link>
+                {!isDemo && (
+                  <Link
+                    href="/profile"
+                    onClick={() => setOpen(false)}
+                    className={item}
+                  >
+                    My profile
+                  </Link>
+                )}
                 {isInstructor && (
                   <Link
                     href="/instructor"
                     onClick={() => setOpen(false)}
-                    className="block rounded px-2 py-2 hover:bg-slate-50"
+                    className={item}
                   >
                     Instructor Dashboard
                   </Link>
@@ -122,7 +151,9 @@ export default function AuthBar() {
         </div>
       ) : (
         <div className="flex items-center gap-3">
-          <Link href="/contact" className="text-sm text-blue-800 underline">Help</Link>
+          <Link href="/contact" className="text-sm text-blue-800 underline">
+            Help
+          </Link>
           <Link
             href="/login"
             className="rounded border border-blue-800 px-4 py-2 text-sm font-semibold text-blue-800"
