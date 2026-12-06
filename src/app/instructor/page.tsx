@@ -10,6 +10,7 @@ type Course = {
   description: string | null;
   price_rwf: number;
   is_published: boolean;
+  prerequisite_course_id: string | null;
 };
 type ModuleRow = {
   id: string;
@@ -25,6 +26,7 @@ type LessonRow = {
   position: number;
   item_type: string;
   is_published: boolean;
+  release_week: number;
 };
 type ResourceRow = {
   id: string;
@@ -35,6 +37,8 @@ type ResourceRow = {
 };
 
 const TYPES = ["video", "slides", "reading", "exercise", "quiz", "exam"];
+const DEFAULT_NOTICE =
+  "We are improving the platform. Some features may not work for a short time.";
 
 function safeName(name: string) {
   return name.replace(/[^a-zA-Z0-9._-]/g, "_");
@@ -49,11 +53,15 @@ export default function InstructorPage() {
   const [lessons, setLessons] = useState<LessonRow[]>([]);
   const [resources, setResources] = useState<ResourceRow[]>([]);
 
+  const [maintOn, setMaintOn] = useState(false);
+  const [maintMsg, setMaintMsg] = useState("");
+
   const [cEdit, setCEdit] = useState("");
   const [cTitle, setCTitle] = useState("");
   const [cDesc, setCDesc] = useState("");
   const [cPrice, setCPrice] = useState("0");
   const [cPub, setCPub] = useState(true);
+  const [cPre, setCPre] = useState("");
 
   const [mEdit, setMEdit] = useState("");
   const [mTitle, setMTitle] = useState("");
@@ -66,6 +74,8 @@ export default function InstructorPage() {
   const [lType, setLType] = useState("video");
   const [lTitle, setLTitle] = useState("");
   const [lPos, setLPos] = useState("1");
+  const [lWeek, setLWeek] = useState("1");
+  const [lIntro, setLIntro] = useState("");
   const [lVideo, setLVideo] = useState("");
   const [lTranscript, setLTranscript] = useState("");
   const [lPub, setLPub] = useState(true);
@@ -81,10 +91,75 @@ export default function InstructorPage() {
   const [rFileKey, setRFileKey] = useState(0);
   const [rBusy, setRBusy] = useState(false);
 
+  function resetCourseForm() {
+    setCEdit("");
+    setCTitle("");
+    setCDesc("");
+    setCPrice("0");
+    setCPub(true);
+    setCPre("");
+  }
+  function resetModuleForm() {
+    setMEdit("");
+    setMTitle("");
+    setMDesc("");
+    setMPos("1");
+    setMPub(true);
+  }
+  function resetLessonForm() {
+    setLEdit("");
+    setLTitle("");
+    setLIntro("");
+    setLVideo("");
+    setLTranscript("");
+    setLSlidesPath(null);
+    setLFile(null);
+    setLFileKey((k) => k + 1);
+    setLPub(true);
+    setLType("video");
+    setLWeek("1");
+  }
+  function editCourse(c: Course) {
+    setCEdit(c.id);
+    setCTitle(c.title);
+    setCDesc(c.description ?? "");
+    setCPrice(String(c.price_rwf));
+    setCPub(c.is_published);
+    setCPre(c.prerequisite_course_id ?? "");
+  }
+
+  async function loadSettings() {
+    const { data } = await supabase
+      .from("site_settings")
+      .select("maintenance_on, maintenance_message")
+      .eq("id", 1)
+      .maybeSingle();
+    setMaintOn(!!data?.maintenance_on);
+    setMaintMsg((data?.maintenance_message as string | undefined) ?? "");
+  }
+
+  async function saveSettings() {
+    const { error } = await supabase
+      .from("site_settings")
+      .update({
+        maintenance_on: maintOn,
+        maintenance_message: maintMsg.trim() || DEFAULT_NOTICE,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", 1);
+    setNotice(
+      error
+        ? "Error: " + error.message
+        : maintOn
+          ? "Maintenance notice is now ON for everyone."
+          : "Maintenance notice is OFF."
+    );
+  }
+
   async function loadCourses(keep?: string) {
     const { data } = await supabase
       .from("courses")
-      .select("id, title, description, price_rwf, is_published")
+      .select("id, title, description, price_rwf, is_published, prerequisite_course_id")
       .order("created_at");
     const list = (data ?? []) as Course[];
     setCourses(list);
@@ -109,7 +184,7 @@ export default function InstructorPage() {
         .order("position"),
       supabase
         .from("lessons")
-        .select("id, module_id, title, position, item_type, is_published")
+        .select("id, module_id, title, position, item_type, is_published, release_week")
         .eq("course_id", id)
         .order("position"),
       supabase
@@ -139,6 +214,7 @@ export default function InstructorPage() {
       if (role?.role === "instructor") {
         setStatus("ok");
         loadCourses();
+        loadSettings();
       } else {
         setStatus("denied");
       }
@@ -153,32 +229,6 @@ export default function InstructorPage() {
     loadCourseContent(courseId);
   }, [courseId]);
 
-  function resetCourseForm() {
-    setCEdit("");
-    setCTitle("");
-    setCDesc("");
-    setCPrice("0");
-    setCPub(true);
-  }
-  function resetModuleForm() {
-    setMEdit("");
-    setMTitle("");
-    setMDesc("");
-    setMPos("1");
-    setMPub(true);
-  }
-  function resetLessonForm() {
-    setLEdit("");
-    setLTitle("");
-    setLVideo("");
-    setLTranscript("");
-    setLSlidesPath(null);
-    setLFile(null);
-    setLFileKey((k) => k + 1);
-    setLPub(true);
-    setLType("video");
-  }
-
   async function saveCourse() {
     setNotice("");
     if (!cTitle.trim()) {
@@ -190,6 +240,7 @@ export default function InstructorPage() {
       description: cDesc.trim(),
       price_rwf: parseInt(cPrice) || 0,
       is_published: cPub,
+      prerequisite_course_id: cPre || null,
     };
     const res = cEdit
       ? await supabase.from("courses").update(row).eq("id", cEdit)
@@ -292,14 +343,16 @@ export default function InstructorPage() {
     setLType(l.item_type);
     setLTitle(l.title);
     setLPos(String(l.position));
+    setLWeek(String(l.release_week ?? 1));
     setLPub(l.is_published);
     setLFile(null);
     setLFileKey((k) => k + 1);
     const { data } = await supabase
       .from("lesson_content")
-      .select("video_url, slides_path, transcript")
+      .select("intro, video_url, slides_path, transcript")
       .eq("lesson_id", l.id)
       .maybeSingle();
+    setLIntro(data?.intro ?? "");
     setLVideo(data?.video_url ?? "");
     setLTranscript(data?.transcript ?? "");
     setLSlidesPath(data?.slides_path ?? null);
@@ -316,6 +369,20 @@ export default function InstructorPage() {
       setNotice("Please enter a lesson title.");
       return;
     }
+    if (
+      lModule !== "" &&
+      lessons.some(
+        (x) =>
+          x.id !== lEdit &&
+          x.module_id === lModule &&
+          x.position === (parseInt(lPos) || 1)
+      )
+    ) {
+      setNotice(
+        "Another lesson in this module already uses that order number. Please choose a different number."
+      );
+      return;
+    }
     if (lFile) {
       if (lFile.type !== "application/pdf") {
         setNotice("Slides must be a PDF file.");
@@ -327,10 +394,6 @@ export default function InstructorPage() {
       }
     }
 
-    if (lessons.some((x) => x.id !== lEdit && (x.module_id ?? "") === lModule && x.position === (parseInt(lPos) || 1))) {
-      setNotice("Another lesson in this module already uses that order number. Please choose a different number.");
-      return;
-    }
     setLBusy(true);
     let slidesPath = lSlidesPath;
     if (lFile) {
@@ -353,6 +416,7 @@ export default function InstructorPage() {
       item_type: lType,
       title: lTitle.trim(),
       position: parseInt(lPos) || 1,
+      release_week: Math.min(52, Math.max(1, parseInt(lWeek) || 1)),
       is_published: lPub,
     };
 
@@ -376,6 +440,7 @@ export default function InstructorPage() {
 
     const c = await supabase.from("lesson_content").upsert({
       lesson_id: lessonId,
+      intro: lIntro.trim() || null,
       video_url: lVideo.trim() || null,
       slides_path: slidesPath,
       transcript: lTranscript.trim() || null,
@@ -526,9 +591,6 @@ export default function InstructorPage() {
           <Link href="/instructor/feedback" className={ghost}>
             Messages
           </Link>
-          <Link href="/instructor/feedback" className={ghost}>
-            Messages
-          </Link>
           <Link href="/instructor/learners" className={ghost}>
             Learners
           </Link>
@@ -536,6 +598,31 @@ export default function InstructorPage() {
         {notice && (
           <p className="mt-4 rounded bg-blue-50 p-3 text-blue-900">{notice}</p>
         )}
+
+        <div
+          className={
+            "mt-6 rounded-lg border p-4 " +
+            (maintOn ? "border-yellow-400 bg-yellow-50" : "bg-white")
+          }
+        >
+          <label className="flex items-center gap-2 font-semibold">
+            <input
+              type="checkbox"
+              checked={maintOn}
+              onChange={(e) => setMaintOn(e.target.checked)}
+            />
+            Show a maintenance notice to everyone
+          </label>
+          <textarea
+            className={input + " h-16"}
+            value={maintMsg}
+            onChange={(e) => setMaintMsg(e.target.value)}
+            placeholder={DEFAULT_NOTICE}
+          />
+          <button type="button" className={primary + " mt-2"} onClick={saveSettings}>
+            Save notice
+          </button>
+        </div>
 
         <h2 className="mt-8 text-xl font-semibold">1. Courses</h2>
         <div className="mt-3 space-y-2">
@@ -546,6 +633,9 @@ export default function InstructorPage() {
                 <span className="text-sm text-gray-500">
                   {c.price_rwf === 0 ? "Free" : `${c.price_rwf} RWF`}
                   {c.is_published ? "" : " · Draft"}
+                  {c.prerequisite_course_id
+                    ? ` · needs "${courses.find((x) => x.id === c.prerequisite_course_id)?.title ?? "another course"}" first`
+                    : ""}
                 </span>
               </span>
               <span className="flex gap-2">
@@ -572,6 +662,19 @@ export default function InstructorPage() {
           <div>
             <label className="block font-semibold">Price in RWF (0 = free)</label>
             <input type="number" className={input} value={cPrice} onChange={(e) => setCPrice(e.target.value)} />
+          </div>
+          <div>
+            <label className="block font-semibold">Learners must first complete</label>
+            <select className={input} value={cPre} onChange={(e) => setCPre(e.target.value)}>
+              <option value="">Nothing (open to everyone)</option>
+              {courses
+                .filter((c) => c.id !== cEdit)
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title}
+                  </option>
+                ))}
+            </select>
           </div>
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={cPub} onChange={(e) => setCPub(e.target.checked)} />
@@ -677,6 +780,9 @@ export default function InstructorPage() {
                         {l.position}. {l.title}{" "}
                         <span className="rounded bg-gray-100 px-2 py-1 text-xs text-gray-700">
                           {l.item_type}
+                        </span>{" "}
+                        <span className="rounded bg-blue-50 px-2 py-1 text-xs text-blue-900">
+                          Week {l.release_week}
                         </span>
                         {l.is_published ? "" : " · Draft"}
                       </span>
@@ -728,11 +834,37 @@ export default function InstructorPage() {
             <input type="number" className={input} value={lPos} onChange={(e) => setLPos(e.target.value)} />
           </div>
           <div>
-            <label className="block font-semibold">YouTube video link</label>
-            <input className={input} value={lVideo} onChange={(e) => setLVideo(e.target.value)} placeholder="https://www.youtube.com/watch?v=..." />
+            <label className="block font-semibold">Opens in week</label>
+            <input
+              type="number"
+              min={1}
+              max={52}
+              className={input}
+              value={lWeek}
+              onChange={(e) => setLWeek(e.target.value)}
+            />
+            <p className="text-sm text-gray-500">
+              Week 1 opens when the learner enrolls. Week 2 opens 7 days after their
+              enrollment, week 3 after 14 days, and so on.
+            </p>
           </div>
           <div>
-            <label className="block font-semibold">Slides (PDF, up to 20 MB)</label>
+            <label className="block font-semibold">
+              Intro (short text shown above the video or PDF)
+            </label>
+            <textarea className={input + " h-24"} value={lIntro} onChange={(e) => setLIntro(e.target.value)} />
+          </div>
+          <div>
+            <label className="block font-semibold">YouTube video link</label>
+            <input
+              className={input}
+              value={lVideo}
+              onChange={(e) => setLVideo(e.target.value)}
+              placeholder="https://www.youtube.com/watch?v=..."
+            />
+          </div>
+          <div>
+            <label className="block font-semibold">PDF (slides or reading, up to 20 MB)</label>
             {lSlidesPath && (
               <p className="text-sm text-gray-500">A PDF is already attached. Choose a file to replace it.</p>
             )}
@@ -745,7 +877,9 @@ export default function InstructorPage() {
             />
           </div>
           <div>
-            <label className="block font-semibold">Transcript, notes or instructions (also used by the AI Tutor)</label>
+            <label className="block font-semibold">
+              Notes for the AI Tutor (it answers only from this text, so paste the text of your PDF or video here)
+            </label>
             <textarea className={input + " h-40"} value={lTranscript} onChange={(e) => setLTranscript(e.target.value)} />
           </div>
           <label className="flex items-center gap-2">
@@ -826,12 +960,4 @@ export default function InstructorPage() {
       </div>
     </main>
   );
-
-  function editCourse(c: Course) {
-    setCEdit(c.id);
-    setCTitle(c.title);
-    setCDesc(c.description ?? "");
-    setCPrice(String(c.price_rwf));
-    setCPub(c.is_published);
-  }
 }

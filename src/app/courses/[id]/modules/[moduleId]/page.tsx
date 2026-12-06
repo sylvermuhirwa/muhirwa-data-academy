@@ -20,6 +20,7 @@ type LessonRow = {
   id: string;
   title: string;
   item_type: string;
+  week: number;
   done: boolean;
 };
 
@@ -37,7 +38,15 @@ type Page =
       lessons: LessonRow[];
       isDemo: boolean;
       openId: string | null;
+      enrolledAt: string | null;
     };
+
+function opensDate(enrolledAt: string | null, week: number): Date | null {
+  if (!enrolledAt || week <= 1) return null;
+  const d = new Date(enrolledAt);
+  d.setDate(d.getDate() + (week - 1) * 7);
+  return d.getTime() > Date.now() ? d : null;
+}
 
 export default function ModulePage() {
   const params = useParams<{ id: string; moduleId: string }>();
@@ -67,6 +76,7 @@ export default function ModulePage() {
         return;
       }
 
+      let enrolledAt: string | null = null;
       if (isDemo) {
         const { data: first } = await supabase
           .from("modules")
@@ -82,7 +92,7 @@ export default function ModulePage() {
       } else {
         const { data: enrollment } = await supabase
           .from("enrollments")
-          .select("status")
+          .select("status, created_at")
           .eq("user_id", user.id)
           .eq("course_id", id)
           .maybeSingle();
@@ -90,6 +100,7 @@ export default function ModulePage() {
           setPage({ kind: "not_enrolled" });
           return;
         }
+        enrolledAt = enrollment.created_at as string;
 
         const { data: courseModules } = await supabase
           .from("modules")
@@ -114,7 +125,7 @@ export default function ModulePage() {
 
       const { data: lessonData } = await supabase
         .from("lessons")
-        .select("id, title, item_type, position")
+        .select("id, title, item_type, position, release_week")
         .eq("module_id", moduleId)
         .eq("is_published", true)
         .order("position");
@@ -139,6 +150,7 @@ export default function ModulePage() {
         id: l.id,
         title: l.title,
         item_type: l.item_type,
+        week: (l.release_week as number | null) ?? 1,
         done: done.has(l.id),
       }));
 
@@ -150,6 +162,7 @@ export default function ModulePage() {
         lessons,
         isDemo,
         openId,
+        enrolledAt,
       });
     }
     load();
@@ -234,6 +247,7 @@ export default function ModulePage() {
                 const others = page.lessons.filter((x) => x.item_type !== "exam");
                 const examReady = !page.isDemo && others.every((x) => x.done);
                 const demoLocked = page.isDemo && l.id !== page.openId;
+                const opens = page.isDemo ? null : opensDate(page.enrolledAt, l.week);
                 const label = isExam ? "Final exam" : `${page.position}.${index + 1}`;
                 const row = (
                   <div className="flex items-center justify-between gap-3">
@@ -243,6 +257,11 @@ export default function ModulePage() {
                       <span className="ml-3 rounded bg-gray-100 px-2 py-1 text-xs text-gray-700">
                         {TYPE_LABELS[l.item_type] ?? l.item_type}
                       </span>
+                      {!isExam && l.week > 1 && !page.isDemo && (
+                        <span className="ml-2 rounded bg-blue-50 px-2 py-1 text-xs text-blue-900">
+                          Week {l.week}
+                        </span>
+                      )}
                     </div>
                     {l.done && !page.isDemo && (
                       <span className="text-green-700">✓ Done</span>
@@ -257,6 +276,24 @@ export default function ModulePage() {
                     >
                       {row}
                       <p className="mt-1 text-sm">🔒 Create an account to unlock.</p>
+                    </div>
+                  );
+                }
+                if (opens) {
+                  return (
+                    <div
+                      key={l.id}
+                      className="rounded-lg border bg-gray-50 p-4 text-gray-500"
+                    >
+                      {row}
+                      <p className="mt-1 text-sm">
+                        🔒 Opens on{" "}
+                        {opens.toLocaleDateString(undefined, {
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                        })}
+                      </p>
                     </div>
                   );
                 }

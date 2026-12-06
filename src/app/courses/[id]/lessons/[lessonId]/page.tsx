@@ -17,6 +17,12 @@ function toEmbedUrl(url: string | null) {
   return match ? `https://www.youtube.com/embed/${match[1]}` : null;
 }
 
+function pdfLabel(itemType: string) {
+  if (itemType === "slides") return "Open slides (PDF)";
+  if (itemType === "reading") return "Read the document (PDF)";
+  return "Open the PDF";
+}
+
 const KIND_LABELS: Record<string, string> = {
   dataset: "Dataset",
   notebook: "Notebook",
@@ -30,11 +36,12 @@ type View =
   | { kind: "loading" }
   | { kind: "guest" }
   | { kind: "notfound" }
-  | { kind: "locked"; title: string; isDemo: boolean }
+  | { kind: "locked"; title: string; isDemo: boolean; opensOn: string | null }
   | {
       kind: "ready";
       title: string;
       itemType: string;
+      intro: string | null;
       videoUrl: string | null;
       slidesPath: string | null;
       transcript: string | null;
@@ -59,7 +66,7 @@ export default function LessonPage() {
 
       const { data: lesson } = await supabase
         .from("lessons")
-        .select("id, title, item_type")
+        .select("id, title, item_type, release_week")
         .eq("id", lessonId)
         .eq("course_id", id)
         .eq("is_published", true)
@@ -73,14 +80,35 @@ export default function LessonPage() {
         p_lesson: lessonId,
       });
       if (ok !== true) {
-        setView({ kind: "locked", title: lesson.title, isDemo });
+        let opensOn: string | null = null;
+        if (!isDemo) {
+          const week = (lesson.release_week as number | null) ?? 1;
+          const { data: en } = await supabase
+            .from("enrollments")
+            .select("created_at")
+            .eq("user_id", user.id)
+            .eq("course_id", id)
+            .maybeSingle();
+          if (en && week > 1) {
+            const d = new Date(en.created_at as string);
+            d.setDate(d.getDate() + (week - 1) * 7);
+            if (d.getTime() > Date.now()) {
+              opensOn = d.toLocaleDateString(undefined, {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              });
+            }
+          }
+        }
+        setView({ kind: "locked", title: lesson.title, isDemo, opensOn });
         return;
       }
 
       const [contentRes, resourcesRes] = await Promise.all([
         supabase
           .from("lesson_content")
-          .select("video_url, slides_path, transcript")
+          .select("intro, video_url, slides_path, transcript")
           .eq("lesson_id", lessonId)
           .maybeSingle(),
         supabase
@@ -95,6 +123,7 @@ export default function LessonPage() {
         kind: "ready",
         title: lesson.title,
         itemType: lesson.item_type,
+        intro: contentRes.data?.intro ?? null,
         videoUrl: contentRes.data?.video_url ?? null,
         slidesPath: contentRes.data?.slides_path ?? null,
         transcript: contentRes.data?.transcript ?? null,
@@ -103,6 +132,14 @@ export default function LessonPage() {
     }
     load();
   }, [id, lessonId]);
+
+  const body =
+    view.kind === "ready"
+      ? (view.intro ?? "").trim() ||
+        (view.itemType === "reading" || view.itemType === "exercise"
+          ? (view.transcript ?? "")
+          : "")
+      : "";
 
   return (
     <main className="min-h-screen bg-slate-50 p-6 text-gray-900">
@@ -159,6 +196,19 @@ export default function LessonPage() {
                   Create a free account
                 </Link>
               </>
+            ) : view.opensOn ? (
+              <>
+                <p className="mt-2 text-gray-600">
+                  This lesson opens on <strong>{view.opensOn}</strong>. We release
+                  lessons week by week, so you have time to practise each one.
+                </p>
+                <Link
+                  href={`/courses/${id}`}
+                  className="mt-4 inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white"
+                >
+                  Back to the course
+                </Link>
+              </>
             ) : (
               <>
                 <p className="mt-2 text-gray-600">
@@ -183,6 +233,12 @@ export default function LessonPage() {
 
             <h1 className="mt-4 text-3xl font-bold">{view.title}</h1>
 
+            {body && (
+              <div className="mt-4 whitespace-pre-wrap rounded-lg border bg-white p-4 text-gray-800">
+                {body}
+              </div>
+            )}
+
             {toEmbedUrl(view.videoUrl) && (
               <div className="mt-4 aspect-video overflow-hidden rounded-lg bg-black">
                 <iframe
@@ -203,18 +259,11 @@ export default function LessonPage() {
                 rel="noopener noreferrer"
                 className="mt-4 inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white"
               >
-                Open Slides (PDF)
+                {pdfLabel(view.itemType)}
               </a>
             )}
 
-            {(view.itemType === "reading" || view.itemType === "exercise") &&
-              view.transcript && (
-                <div className="mt-6 whitespace-pre-wrap rounded-lg border bg-white p-4">
-                  {view.transcript}
-                </div>
-              )}
-
-            {!view.videoUrl && !view.slidesPath && !view.transcript && (
+            {!body && !view.videoUrl && !view.slidesPath && (
               <p className="mt-4 text-gray-500">
                 Content for this item is coming soon.
               </p>

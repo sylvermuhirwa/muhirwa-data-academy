@@ -5,6 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { SITE } from "@/lib/site";
 import AuthBar from "@/components/AuthBar";
+import ChangeEmail from "@/components/ChangeEmail";
 
 async function toSquareJpeg(file: File): Promise<Blob> {
   const bmp = await createImageBitmap(file);
@@ -284,6 +285,8 @@ export default function ProfilePage() {
               </Link>
               .
             </p>
+
+            <ChangeEmail />
 
             {notice && <p className="rounded bg-blue-50 p-3 text-blue-900">{notice}</p>}
           </div>

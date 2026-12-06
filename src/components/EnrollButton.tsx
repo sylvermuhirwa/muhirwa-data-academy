@@ -18,6 +18,7 @@ export default function EnrollButton({
   const [userId, setUserId] = useState("");
   const [isDemo, setIsDemo] = useState(false);
   const [status, setStatus] = useState<"none" | "active" | "removed">("none");
+  const [prereq, setPrereq] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -25,23 +26,33 @@ export default function EnrollButton({
     async function load() {
       const { data } = await supabase.auth.getSession();
       const user = data.session?.user;
-      if (!user) {
-        setState("guest");
-        return;
+      const demo = user?.email === SITE.demoEmail;
+      let current: "none" | "active" | "removed" = "none";
+
+      if (user) {
+        setUserId(user.id);
+        setIsDemo(demo);
+        if (!demo) {
+          const { data: row } = await supabase
+            .from("enrollments")
+            .select("status")
+            .eq("user_id", user.id)
+            .eq("course_id", courseId)
+            .maybeSingle();
+          if (row) current = row.status === "removed" ? "removed" : "active";
+          setStatus(current);
+        }
       }
-      setUserId(user.id);
-      const demo = user.email === SITE.demoEmail;
-      setIsDemo(demo);
-      if (!demo) {
-        const { data: row } = await supabase
-          .from("enrollments")
-          .select("status")
-          .eq("user_id", user.id)
-          .eq("course_id", courseId)
-          .maybeSingle();
-        if (row) setStatus(row.status === "removed" ? "removed" : "active");
+
+      if (!demo && current === "none") {
+        const { data: check } = await supabase.rpc("can_enroll", {
+          p_course: courseId,
+        });
+        if (check && check.ok === false && check.reason === "prerequisite") {
+          setPrereq((check.title as string) || "the previous course");
+        }
       }
-      setState("ready");
+      setState(user ? "ready" : "guest");
     }
     load();
   }, [courseId]);
@@ -54,7 +65,7 @@ export default function EnrollButton({
       .insert({ user_id: userId, course_id: courseId });
     setBusy(false);
     if (error) {
-      setMessage("Could not enroll: " + error.message);
+      setMessage("Could not enroll. Please try again.");
       return;
     }
     window.location.assign(`/courses/${courseId}`);
@@ -64,14 +75,6 @@ export default function EnrollButton({
     "inline-block rounded bg-blue-800 px-5 py-3 font-semibold text-white";
 
   if (state === "loading") return <div className="h-12" />;
-
-  if (state === "guest") {
-    return (
-      <Link href={`/login?next=/courses/${courseId}`} className={blue}>
-        Enroll
-      </Link>
-    );
-  }
 
   if (isDemo) {
     return locked ? (
@@ -99,6 +102,22 @@ export default function EnrollButton({
         You were removed from this course after using all exam attempts. Please
         contact the instructor.
       </p>
+    );
+  }
+
+  if (prereq) {
+    return (
+      <p className="max-w-xs text-sm text-gray-600">
+        🔒 Complete &quot;{prereq}&quot; first to unlock this course.
+      </p>
+    );
+  }
+
+  if (state === "guest") {
+    return (
+      <Link href={`/login?next=/courses/${courseId}`} className={blue}>
+        Enroll
+      </Link>
     );
   }
 
