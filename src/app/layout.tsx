@@ -13,6 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://muhirwa-data-academy.vercel.app"),
   title: "Muhirwa Data Academy",
   description: "Practical data analytics with real African datasets.",
 };

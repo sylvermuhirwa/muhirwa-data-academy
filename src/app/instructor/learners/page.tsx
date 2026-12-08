@@ -74,6 +74,17 @@ export default function LearnersPage() {
     check();
   }, []);
 
+  async function deleteLearner(userId: string, name: string) {
+    if (!window.confirm("Permanently delete the account of " + name + ", with their progress and exam results? This cannot be undone.")) return;
+    const { error } = await supabase.rpc("delete_learner", { p_user: userId });
+    if (error) {
+      setNotice("Error: " + error.message);
+      return;
+    }
+    setNotice("Account deleted.");
+    await load();
+  }
+
   async function reinstate(userId: string, courseId: string, name: string, course: string) {
     if (
       !window.confirm(
@@ -155,7 +166,16 @@ export default function LearnersPage() {
             const name = p.full_name || "(no name)";
             return (
               <div key={p.user_id} className="rounded-lg border bg-white p-4">
-                <p className="font-semibold">{name}</p>
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-semibold">{name}</p>
+                  <button
+                    type="button"
+                    onClick={() => deleteLearner(p.user_id, name)}
+                    className="rounded border border-red-600 px-2 py-1 text-xs font-semibold text-red-700"
+                  >
+                    Delete account
+                  </button>
+                </div>
                 <p className="text-sm text-gray-600">
                   {p.email ?? "no email"} ·{" "}
                   {[p.city, p.country].filter(Boolean).join(", ") || "No location"} · joined{" "}

@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { SITE } from "@/lib/site";
 import AuthBar from "@/components/AuthBar";
 import ChangeEmail from "@/components/ChangeEmail";
+import DeleteAccount from "@/components/DeleteAccount";
 
 async function toSquareJpeg(file: File): Promise<Blob> {
   const bmp = await createImageBitmap(file);
@@ -287,6 +288,8 @@ export default function ProfilePage() {
             </p>
 
             <ChangeEmail />
+
+            <DeleteAccount avatarPath={avatarPath} />
 
             {notice && <p className="rounded bg-blue-50 p-3 text-blue-900">{notice}</p>}
           </div>

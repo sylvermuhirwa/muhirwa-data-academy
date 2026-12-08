@@ -111,8 +111,9 @@ export default function AuthBar() {
         </div>
       )}
       <div className="flex items-center justify-between gap-3 py-2">
-        <Link href="/" className="font-bold text-gray-900">
-          {SITE.name}
+        <Link href="/" className="flex items-center" aria-label={SITE.name}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/logo-header.png" alt={SITE.name} className="h-11 w-auto sm:h-12" />
         </Link>
 
         {!ready ? (
