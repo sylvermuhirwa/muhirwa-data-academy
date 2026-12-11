@@ -85,12 +85,12 @@ export default function LessonPage() {
           const week = (lesson.release_week as number | null) ?? 1;
           const { data: en } = await supabase
             .from("enrollments")
-            .select("created_at")
+            .select("created_at, schedule_start")
             .eq("user_id", user.id)
             .eq("course_id", id)
             .maybeSingle();
           if (en && week > 1) {
-            const d = new Date(en.created_at as string);
+            const d = new Date((en.schedule_start ?? en.created_at) as string);
             d.setDate(d.getDate() + (week - 1) * 7);
             if (d.getTime() > Date.now()) {
               opensOn = d.toLocaleDateString(undefined, {

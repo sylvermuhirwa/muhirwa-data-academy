@@ -68,10 +68,10 @@ export default function HomeTop() {
       if (!isDemo) {
         const { data: p } = await supabase
           .from("profiles")
-          .select("full_name")
+          .select("first_name, full_name")
           .eq("user_id", user.id)
           .maybeSingle();
-        name = (p?.full_name ?? "").trim().split(/\s+/)[0]; name = name.charAt(0).toUpperCase() + name.slice(1);
+        name = String(p?.first_name ?? (p?.full_name ?? "").trim().split(/\s+/)[0] ?? "").trim(); name = name.charAt(0).toUpperCase() + name.slice(1);
       }
       setWho({
         state: "user",

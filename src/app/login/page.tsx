@@ -20,6 +20,7 @@ export default function LoginPage() {
   useEffect(() => {
     const n = new URLSearchParams(window.location.search).get("next");
     if (n && n.startsWith("/") && !n.startsWith("//")) setNext(n);
+    if (new URLSearchParams(window.location.search).get("expired") === "1") setInfo("Your session ended for your security. Please log in again.");
   }, []);
 
   async function handleLogin(e: React.FormEvent) {

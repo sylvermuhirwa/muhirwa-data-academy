@@ -6,63 +6,16 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 
 const COUNTRIES = [
-"Afghanistan", "Åland Islands", "Albania", "Algeria", "American Samoa",
-  "Andorra", "Angola", "Anguilla", "Antarctica", "Antigua and Barbuda",
-  "Argentina", "Armenia", "Aruba", "Australia", "Austria", "Azerbaijan",
-  "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium",
-  "Belize", "Benin", "Bermuda", "Bhutan", "Bolivia (Plurinational State of)",
-  "Bonaire, Sint Eustatius and Saba", "Bosnia and Herzegovina", "Botswana",
-  "Bouvet Island", "Brazil", "British Indian Ocean Territory",
-  "Brunei Darussalam", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde",
-  "Cambodia", "Cameroon", "Canada", "Cayman Islands",
-  "Central African Republic", "Chad", "Chile", "China", "Christmas Island",
-  "Cocos (Keeling) Islands", "Colombia", "Comoros", "Congo",
-  "Congo, Democratic Republic of the", "Cook Islands", "Costa Rica",
-  "Côte d'Ivoire", "Croatia", "Cuba", "Curaçao", "Cyprus", "Czechia",
-  "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt",
-  "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini",
-  "Ethiopia", "Falkland Islands (Malvinas)", "Faroe Islands", "Fiji",
-  "Finland", "France", "French Guiana", "French Polynesia",
-  "French Southern Territories", "Gabon", "Gambia", "Georgia", "Germany",
-  "Ghana", "Gibraltar", "Greece", "Greenland", "Grenada", "Guadeloupe",
-  "Guam", "Guatemala", "Guernsey", "Guinea", "Guinea-Bissau", "Guyana",
-  "Haiti", "Heard Island and McDonald Islands", "Holy See", "Honduras",
-  "Hong Kong", "Hungary", "Iceland", "India", "Indonesia",
-  "Iran (Islamic Republic of)", "Iraq", "Ireland", "Isle of Man", "Israel",
-  "Italy", "Jamaica", "Japan", "Jersey", "Jordan", "Kazakhstan", "Kenya",
-  "Kiribati", "Korea (Democratic People's Republic of)", "Korea, Republic of",
-  "Kuwait", "Kyrgyzstan", "Lao People's Democratic Republic", "Latvia",
-  "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania",
-  "Luxembourg", "Macao", "Madagascar", "Malawi", "Malaysia", "Maldives",
-  "Mali", "Malta", "Marshall Islands", "Martinique", "Mauritania",
-  "Mauritius", "Mayotte", "Mexico", "Micronesia (Federated States of)",
-  "Moldova, Republic of", "Monaco", "Mongolia", "Montenegro", "Montserrat",
-  "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal",
-  "Netherlands", "New Caledonia", "New Zealand", "Nicaragua", "Niger",
-  "Nigeria", "Niue", "Norfolk Island", "North Macedonia",
-  "Northern Mariana Islands", "Norway", "Oman", "Pakistan", "Palau",
-  "Palestine, State of", "Panama", "Papua New Guinea", "Paraguay", "Peru",
-  "Philippines", "Pitcairn", "Poland", "Portugal", "Puerto Rico", "Qatar",
-  "Réunion", "Romania", "Russian Federation", "Rwanda", "Saint Barthélemy",
-  "Saint Helena, Ascension and Tristan da Cunha", "Saint Kitts and Nevis",
-  "Saint Lucia", "Saint Martin (French part)", "Saint Pierre and Miquelon",
-  "Saint Vincent and the Grenadines", "Samoa", "San Marino",
-  "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles",
-  "Sierra Leone", "Singapore", "Sint Maarten (Dutch part)", "Slovakia",
-  "Slovenia", "Solomon Islands", "Somalia", "South Africa",
-  "South Georgia and the South Sandwich Islands", "South Sudan", "Spain",
-  "Sri Lanka", "Sudan", "Suriname", "Svalbard and Jan Mayen", "Sweden",
-  "Switzerland", "Syrian Arab Republic", "Taiwan, Province of China",
-  "Tajikistan", "Tanzania, United Republic of", "Thailand", "Timor-Leste",
-  "Togo", "Tokelau", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey",
-  "Turkmenistan", "Turks and Caicos Islands", "Tuvalu", "Uganda", "Ukraine",
-  "United Arab Emirates",
-  "United Kingdom of Great Britain and Northern Ireland",
-  "United States of America", "United States Minor Outlying Islands",
-  "Uruguay", "Uzbekistan", "Vanuatu", "Venezuela (Bolivarian Republic of)",
-  "Viet Nam", "Virgin Islands (British)", "Virgin Islands (U.S.)",
-  "Wallis and Futuna", "Western Sahara", "Yemen", "Zambia", "Zimbabwe",
-
+  "Algeria", "Angola", "Benin", "Botswana", "Burkina Faso", "Burundi",
+  "Cabo Verde", "Cameroon", "Central African Republic", "Chad", "Comoros",
+  "Congo (Brazzaville)", "DR Congo", "Côte d'Ivoire", "Djibouti", "Egypt",
+  "Equatorial Guinea", "Eritrea", "Eswatini", "Ethiopia", "Gabon", "Gambia",
+  "Ghana", "Guinea", "Guinea-Bissau", "Kenya", "Lesotho", "Liberia", "Libya",
+  "Madagascar", "Malawi", "Mali", "Mauritania", "Mauritius", "Morocco",
+  "Mozambique", "Namibia", "Niger", "Nigeria", "Rwanda",
+  "São Tomé and Príncipe", "Senegal", "Seychelles", "Sierra Leone", "Somalia",
+  "South Africa", "South Sudan", "Sudan", "Tanzania", "Togo", "Tunisia",
+  "Uganda", "Zambia", "Zimbabwe",
 ];
 
 function friendlyError(raw: string) {
@@ -87,7 +40,8 @@ function friendlyError(raw: string) {
 
 export default function SignupPage() {
   const router = useRouter();
-  const [fullName, setFullName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -103,7 +57,9 @@ export default function SignupPage() {
 
   useEffect(() => {
     const n = new URLSearchParams(window.location.search).get("next");
-    if (n && n.startsWith("/") && !n.startsWith("//")) setNext(n);
+    if (n && n.startsWith("/") && !n.startsWith("//") && !n.includes("\\")) {
+      setNext(n);
+    }
   }, []);
 
   const rules = [
@@ -120,10 +76,16 @@ export default function SignupPage() {
     setMessage("");
     setInfo("");
 
+    const first = firstName.trim();
+    const last = lastName.trim();
     const year = parseInt(birthYear, 10);
     const thisYear = new Date().getFullYear();
-    if (fullName.trim().length < 2) {
-      setMessage("Please enter your full name.");
+    if (first.length < 1) {
+      setMessage("Please enter your first name.");
+      return;
+    }
+    if (last.length < 1) {
+      setMessage("Please enter your last name.");
       return;
     }
     if (!passwordOk) {
@@ -150,7 +112,9 @@ export default function SignupPage() {
       options: {
         emailRedirectTo: `${window.location.origin}${next || "/my-learning"}`,
         data: {
-          full_name: fullName.trim(),
+          first_name: first,
+          last_name: last,
+          full_name: `${first} ${last}`,
           birth_year: String(year),
           country: country.trim(),
           city: city.trim(),
@@ -231,16 +195,32 @@ export default function SignupPage() {
           onSubmit={handleSignup}
           className="mt-6 space-y-4 rounded-lg border bg-white p-6"
         >
-          <div>
-            <label className="block font-semibold">Full name</label>
-            <input
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className={input}
-              maxLength={100}
-              required
-            />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block font-semibold">First name</label>
+              <input
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                className={input}
+                maxLength={50}
+                required
+              />
+            </div>
+            <div>
+              <label className="block font-semibold">Last name</label>
+              <input
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                className={input}
+                maxLength={50}
+                required
+              />
+            </div>
           </div>
+          <p className="-mt-2 text-sm text-gray-500">
+            Your certificate will show your name in this order: first name, then
+            last name.
+          </p>
 
           <div>
             <label className="block font-semibold">Email</label>
@@ -334,7 +314,11 @@ export default function SignupPage() {
             <span>
               I agree that my name, email, birth year, country and city are used
               to run my account and to understand who our learners are. They are
-              not shared with advertisers. Read our <Link href="/privacy" className="text-blue-800 underline">Privacy page</Link>.
+              not shared with advertisers. Read our{" "}
+              <Link href="/privacy" className="text-blue-800 underline">
+                Privacy page
+              </Link>
+              .
             </span>
           </label>
 
@@ -351,7 +335,10 @@ export default function SignupPage() {
 
         <p className="mt-4 text-center text-gray-600">
           Already have an account?{" "}
-          <Link href="/login" className="text-blue-800 underline">
+          <Link
+            href={`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`}
+            className="text-blue-800 underline"
+          >
             Log in
           </Link>
         </p>

@@ -33,7 +33,8 @@ export default function ProfilePage() {
   const [state, setState] = useState<"loading" | "guest" | "demo" | "ready">("loading");
   const [userId, setUserId] = useState("");
   const [email, setEmail] = useState("");
-  const [fullName, setFullName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [country, setCountry] = useState("");
   const [city, setCity] = useState("");
   const [avatarPath, setAvatarPath] = useState<string | null>(null);
@@ -57,10 +58,18 @@ export default function ProfilePage() {
       setEmail(user.email ?? "");
       const { data: p } = await supabase
         .from("profiles")
-        .select("full_name, country, city, avatar_path")
+        .select("first_name, last_name, full_name, country, city, avatar_path")
         .eq("user_id", user.id)
         .maybeSingle();
-      setFullName((p?.full_name as string | null) ?? "");
+      let f = ((p?.first_name as string | null) ?? "").trim();
+      let l = ((p?.last_name as string | null) ?? "").trim();
+      if (!f && !l && p?.full_name) {
+        const parts = String(p.full_name).trim().split(/\s+/);
+        f = parts[0] ?? "";
+        l = parts.slice(1).join(" ");
+      }
+      setFirstName(f);
+      setLastName(l);
       setCountry((p?.country as string | null) ?? "");
       setCity((p?.city as string | null) ?? "");
       setAvatarPath((p?.avatar_path as string | null) ?? null);
@@ -72,8 +81,12 @@ export default function ProfilePage() {
   async function saveDetails(e: React.FormEvent) {
     e.preventDefault();
     setNotice("");
-    if (fullName.trim().length < 2) {
-      setNotice("Please enter your full name.");
+    if (!firstName.trim()) {
+      setNotice("Please enter your first name.");
+      return;
+    }
+    if (!lastName.trim()) {
+      setNotice("Please enter your last name.");
       return;
     }
     if (!country.trim()) {
@@ -84,7 +97,8 @@ export default function ProfilePage() {
     const { error } = await supabase
       .from("profiles")
       .update({
-        full_name: fullName.trim().slice(0, 100),
+        first_name: firstName.trim().slice(0, 50),
+        last_name: lastName.trim().slice(0, 50),
         country: country.trim().slice(0, 80),
         city: city.trim().slice(0, 80) || null,
       })
@@ -159,6 +173,7 @@ export default function ProfilePage() {
   const photoUrl = avatarPath
     ? supabase.storage.from("avatars").getPublicUrl(avatarPath).data.publicUrl
     : null;
+  const certificateName = `${firstName.trim()} ${lastName.trim()}`.trim();
 
   return (
     <main className="min-h-screen bg-slate-50 p-6 text-gray-900">
@@ -205,7 +220,7 @@ export default function ProfilePage() {
                   />
                 ) : (
                   <div className="flex h-20 w-20 items-center justify-center rounded-full bg-blue-800 text-3xl font-semibold text-white">
-                    {(fullName || email || "?").charAt(0).toUpperCase()}
+                    {(firstName || email || "?").charAt(0).toUpperCase()}
                   </div>
                 )}
                 <div className="space-y-2">
@@ -236,18 +251,30 @@ export default function ProfilePage() {
 
             <form onSubmit={saveDetails} className="space-y-4 rounded-lg border bg-white p-6">
               <h2 className="text-lg font-semibold">Details</h2>
-              <div>
-                <label className="block font-semibold">Full name</label>
-                <input
-                  className={input}
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  maxLength={100}
-                />
-                <p className="mt-1 text-sm text-gray-500">
-                  This is the name that will appear on your certificates.
-                </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block font-semibold">First name</label>
+                  <input
+                    className={input}
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    maxLength={50}
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold">Last name</label>
+                  <input
+                    className={input}
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    maxLength={50}
+                  />
+                </div>
               </div>
+              <p className="-mt-2 text-sm text-gray-500">
+                Your certificate will show:{" "}
+                <strong>{certificateName || "(your name)"}</strong>
+              </p>
               <div>
                 <label className="block font-semibold">Email</label>
                 <input className={input + " bg-gray-100"} value={email} readOnly />

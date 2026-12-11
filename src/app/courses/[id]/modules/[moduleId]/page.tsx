@@ -92,7 +92,7 @@ export default function ModulePage() {
       } else {
         const { data: enrollment } = await supabase
           .from("enrollments")
-          .select("status, created_at")
+          .select("status, created_at, schedule_start")
           .eq("user_id", user.id)
           .eq("course_id", id)
           .maybeSingle();
@@ -100,7 +100,7 @@ export default function ModulePage() {
           setPage({ kind: "not_enrolled" });
           return;
         }
-        enrolledAt = enrollment.created_at as string;
+        enrolledAt = (enrollment.schedule_start ?? enrollment.created_at) as string;
 
         const { data: courseModules } = await supabase
           .from("modules")

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { SITE } from "@/lib/site";
+import { endSession } from "@/lib/session";
 
 export default function AuthBar() {
   const [email, setEmail] = useState<string | null>(null);
@@ -18,14 +19,14 @@ export default function AuthBar() {
   useEffect(() => {
     async function load() {
       const { data } = await supabase.auth.getSession();
-      let user = data.session?.user ?? null;
+      const user = data.session?.user ?? null;
 
       if (user) {
         const { error: userError } = await supabase.auth.getUser();
         const status = (userError as { status?: number } | null)?.status;
         if (userError && (status === 401 || status === 403 || status === 404)) {
-          await supabase.auth.signOut();
-          user = null;
+          await endSession();
+          return;
         }
       }
       setEmail(user?.email ?? null);
@@ -113,7 +114,11 @@ export default function AuthBar() {
       <div className="flex items-center justify-between gap-3 py-2">
         <Link href="/" className="flex items-center" aria-label={SITE.name}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/logo-header.png" alt={SITE.name} className="h-11 w-auto sm:h-12" />
+          <img
+            src="/images/logo-header.png"
+            alt={SITE.name}
+            className="h-11 w-auto sm:h-12"
+          />
         </Link>
 
         {!ready ? (
