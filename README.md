@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Muhirwa Data Academy
 
-## Getting Started
+Muhirwa Data Academy is an online learning platform that teaches practical data analytics, starting with Excel and SQL. It is free for now.
 
-First, run the development server:
+**Live site:** https://muhirwa-data-academy.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## The problem
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Data skills help people solve real problems in society, from managing money and services to making better decisions at work. Yet many young professionals in Rwanda who want these skills cannot get them. In-person training costs money and time, and not everyone can travel to attend it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What I built
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+I built a platform where a learner works through a course one module at a time. Each module has lessons with video, slides, reading and exercises, and ends with a final exam. Lessons open week by week so learners keep a steady pace, and the next module opens only after the learner passes the exam of the previous one. Practical projects use fictional cities, countries and businesses, so learners practise realistic situations. Inside each lesson, an AI tutor answers questions using that lesson's own notes and gives hints before answers. Visitors can try a small sample as a guest, and an instructor dashboard lets me add content and follow learner progress.
 
-## Learn More
+## How it works
 
-To learn more about Next.js, take a look at the following resources:
+The website is written in Next.js with TypeScript and Tailwind CSS. Supabase provides the database, login and file storage, Google Gemini powers the tutor, and Vercel hosts the site.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Security and privacy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+I designed the rules of the platform to be enforced in the database, not only on the screen, because hiding a button does not stop a determined user. The database decides who can open a lesson, when a module unlocks and whether an exam answer is correct. Learners can see only their own progress and results, and exam answers cannot be read from the browser. The tutor's API key stays on the server and checks the learner's access before answering. For privacy, I collect only a name, email, birth year and country, plus an optional city and photo.
 
-## Deploy on Vercel
+## How it was built
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+I designed the product and decided every rule about how learners progress, how exams work and who can see what. I built it with an AI coding assistant (Claude) while learning the code along the way.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## What is next
+
+Certificates, a custom domain with email, mobile money and card payments, and a Python course.
+
+## Author
+
+Muhirwa, Kigali, Rwanda
