@@ -22,8 +22,7 @@ I designed the rules of the platform to be enforced in the database, not only on
 
 ## How it was built
 
-I designed the product and decided every rule about how learners progress, how exams work and who can see what. I built it with an AI coding assistant (Claude) while learning the code along the way.
-
+I designed the product and decided every rule about how learners progress, how exams work and who can see what.
 ## What is next
 
 Certificates, a custom domain with email, mobile money and card payments, and a Python course.
